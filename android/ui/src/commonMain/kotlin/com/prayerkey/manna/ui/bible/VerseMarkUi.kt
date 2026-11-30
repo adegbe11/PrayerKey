@@ -59,8 +59,26 @@ import androidx.compose.ui.unit.sp
 import com.prayerkey.manna.data.VerseMark
 import com.prayerkey.manna.data.VerseMarks
 import com.prayerkey.manna.model.VerseCard
+import com.prayerkey.manna.data.mannaStore
+import com.prayerkey.manna.ui.discover.ShareStudio
+import com.prayerkey.manna.ui.discover.VerseStudyPrayScreen
+import com.prayerkey.manna.ui.discover.VerseStudyScreen
+import com.prayerkey.manna.ui.platform.Speaker
+import com.prayerkey.manna.ui.platform.UtteranceListener
+import com.prayerkey.manna.ui.platform.fullScreenDialog
 import com.prayerkey.manna.ui.platform.platformContext
+import com.prayerkey.manna.ui.platform.postToMain
+import com.prayerkey.manna.ui.platform.showToast
 import com.prayerkey.manna.ui.share.Share
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.Image
+import androidx.compose.material.icons.outlined.MenuBook
+import androidx.compose.material.icons.outlined.Psychology
+import androidx.compose.material.icons.outlined.Stop
+import androidx.compose.material.icons.outlined.VolumeUp
+import androidx.compose.material.icons.outlined.VolunteerActivism
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.window.Dialog
 import com.prayerkey.manna.ui.theme.DisplaySerif
 import com.prayerkey.manna.ui.theme.UtilitySans
 
@@ -173,6 +191,33 @@ fun MarkSheet(ref: String, text: String, onDismiss: () -> Unit) {
     val all by VerseMarks.all.collectAsState()
     val tint = markColor(all.firstOrNull { it.ref == ref })
     var copied by remember { mutableStateOf(false) }
+
+    // the app's own memory verses, the same list the Bible tab adds to
+    val viewModel: com.prayerkey.manna.ui.AppViewModel = androidx.lifecycle.viewmodel.compose.viewModel {
+        com.prayerkey.manna.ui.AppViewModel(context, context.mannaStore())
+    }
+    val memory by viewModel.memory.collectAsState()
+    val memorized = memory.any { it.reference == ref }
+
+    // the phone's reading voice, for this one verse
+    var speaker by remember { mutableStateOf<Speaker?>(null) }
+    var speakerReady by remember { mutableStateOf(false) }
+    var speaking by remember { mutableStateOf(false) }
+    DisposableEffect(ref) {
+        val engine = Speaker(context) { speakerReady = it == Speaker.SUCCESS }
+        engine.setOnUtteranceProgressListener(object : UtteranceListener() {
+            override fun onStart(utteranceId: String?) { postToMain { speaking = true } }
+            override fun onDone(utteranceId: String?) { postToMain { speaking = false } }
+            override fun onError(utteranceId: String?) { postToMain { speaking = false } }
+        })
+        speaker = engine
+        onDispose { engine.stop(); engine.shutdown(); speaker = null }
+    }
+
+    var cardOpen by remember { mutableStateOf(false) }
+    var studyOpen by remember { mutableStateOf(false) }
+    var prayOpen by remember { mutableStateOf(false) }
+
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = Color(0xFFF7F4FC)) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 22.dp).padding(bottom = 34.dp)) {
             Text(ref, fontFamily = DisplaySerif, fontWeight = FontWeight.SemiBold, fontSize = 26.sp, color = Ink)
@@ -183,7 +228,29 @@ fun MarkSheet(ref: String, text: String, onDismiss: () -> Unit) {
                 fontFamily = DisplaySerif, fontSize = 21.sp, lineHeight = 31.sp, color = Ink,
             )
             MarkStrip(ref, text)
-            Row(Modifier.fillMaxWidth().padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(
+                Modifier.fillMaxWidth().padding(top = 14.dp).clip(RoundedCornerShape(20.dp)).background(Color.White)
+                    .border(1.dp, Color(0x14000000), RoundedCornerShape(20.dp)).padding(vertical = 12.dp, horizontal = 4.dp),
+            ) {
+                VerseAction(if (speaking) "Stop" else "Listen", if (speaking) Icons.Outlined.Stop else Icons.Outlined.VolumeUp, speaking, Modifier.weight(1f)) {
+                    val engine = speaker
+                    when {
+                        engine == null || !speakerReady -> {}
+                        speaking -> { engine.stop(); speaking = false }
+                        else -> engine.speak("$ref. $text", Speaker.QUEUE_FLUSH, null, "verse")
+                    }
+                }
+                VerseAction("Card", Icons.Outlined.Image, false, Modifier.weight(1f)) { speaker?.stop(); cardOpen = true }
+                VerseAction("Study", Icons.Outlined.MenuBook, false, Modifier.weight(1f)) { speaker?.stop(); studyOpen = true }
+                VerseAction("Pray", Icons.Outlined.VolunteerActivism, false, Modifier.weight(1f)) { speaker?.stop(); prayOpen = true }
+                VerseAction(if (memorized) "Memorizing" else "Memorize", if (memorized) Icons.Outlined.CheckCircle else Icons.Outlined.Psychology, memorized, Modifier.weight(1f)) {
+                    if (!memorized) {
+                        viewModel.memorize(VerseCard(ref, "KJV", text, ""))
+                        showToast(context, "Added to your memory verses")
+                    }
+                }
+            }
+            Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 SheetButton(if (copied) "Copied" else "Copy", Icons.Outlined.ContentCopy, Modifier.weight(1f)) {
                     clipboard.setText(AnnotatedString("$text\n$ref (KJV)"))
                     copied = true
@@ -193,6 +260,38 @@ fun MarkSheet(ref: String, text: String, onDismiss: () -> Unit) {
                 }
             }
         }
+    }
+    if (cardOpen) {
+        Dialog(onDismissRequest = { cardOpen = false }, properties = fullScreenDialog()) {
+            ShareStudio(reference = ref, text = text, onClose = { cardOpen = false })
+        }
+    }
+    if (studyOpen) {
+        Dialog(onDismissRequest = { studyOpen = false }, properties = fullScreenDialog()) {
+            VerseStudyScreen(ref = ref, text = text, onClose = { studyOpen = false })
+        }
+    }
+    if (prayOpen) {
+        Dialog(onDismissRequest = { prayOpen = false }, properties = fullScreenDialog()) {
+            VerseStudyPrayScreen(ref = ref, text = text, onClose = { prayOpen = false })
+        }
+    }
+}
+
+@Composable
+private fun VerseAction(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, on: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    Column(
+        modifier.clip(RoundedCornerShape(14.dp)).clickable(onClick = onClick).padding(vertical = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(
+            Modifier.size(42.dp).clip(CircleShape).background(if (on) Violet else Color(0xFFF1E9FF)),
+            contentAlignment = Alignment.Center,
+        ) { Icon(icon, null, tint = if (on) Color.White else Violet, modifier = Modifier.size(20.dp)) }
+        Text(
+            label, Modifier.padding(top = 6.dp), fontFamily = UtilitySans, fontWeight = FontWeight.SemiBold,
+            fontSize = 12.sp, color = Ink, maxLines = 1,
+        )
     }
 }
 

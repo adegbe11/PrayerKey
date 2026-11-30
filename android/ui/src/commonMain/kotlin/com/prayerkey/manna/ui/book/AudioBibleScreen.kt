@@ -104,6 +104,7 @@ fun AudioBibleScreen(
     var chapter by remember { mutableIntStateOf(startChapter) }
     var sleepAt by remember { mutableStateOf<Long?>(if (sleepMinutes > 0) nowMs() + sleepMinutes * 60_000L else null) }
     var sleepAtChapterEnd by remember { mutableStateOf(false) }
+    var sleepPick by remember { mutableIntStateOf(sleepMinutes) }
     var sleepLeft by remember { mutableStateOf("") }
     var sound by remember { mutableStateOf(ambience) }
     var scape by remember { mutableStateOf<com.prayerkey.manna.ui.meditation.Soundscape?>(null) }
@@ -136,6 +137,7 @@ fun AudioBibleScreen(
         val engine = Speaker(context) { status ->
             narratorReady = status == Speaker.SUCCESS
         }
+        if (speed != 1f) engine.setSpeechRate(speed)
         engine.setOnUtteranceProgressListener(object : UtteranceListener() {
             override fun onStart(utteranceId: String?) { postToMain { playing = true } }
             override fun onDone(utteranceId: String?) {
@@ -182,6 +184,7 @@ fun AudioBibleScreen(
             duration = media.duration.coerceAtLeast(1)
             loading = false
             media.start()
+            if (speed != 1f) runCatching { media.setSpeed(speed) }
             playing = true
         }
         media.setOnCompletionListener { playing = false; position = duration; com.prayerkey.manna.data.Walk.mark(context); advance() }
@@ -301,14 +304,14 @@ fun AudioBibleScreen(
                     Box(
                         Modifier.clip(RoundedCornerShape(20.dp)).background(Pk.Cream.copy(alpha = .1f))
                             .clickable {
-                                speed = when (speed) { 1f -> 1.25f; 1.25f -> 1.5f; else -> 1f }
+                                speed = when (speed) { .75f -> 1f; 1f -> 1.25f; 1.25f -> 1.5f; else -> .75f }
                                 player?.setSpeed(speed)
                                 narrator?.setSpeechRate(speed)
                             }
                             .padding(horizontal = 14.dp, vertical = 10.dp),
                     ) {
                         Text(
-                            "${speed}×",
+                            "${if (speed == 1f) "1" else speed.toString()}×",
                             color = Pk.Cream,
                             style = PkText.Meta,
                             modifier = Modifier.clip(RoundedCornerShape(18.dp)).padding(2.dp),
@@ -362,15 +365,15 @@ fun AudioBibleScreen(
                         else -> "Sleep timer"
                     }
                     AudioChip(Icons.Outlined.Bedtime, sleepLabel, on = sleepAt != null || sleepAtChapterEnd) {
-                        val minutes = sleepAt?.let { ((it - nowMs()) / 60_000L).toInt() + 1 }
-                        when {
-                            sleepAtChapterEnd -> sleepAtChapterEnd = false
-                            minutes == null -> sleepAt = nowMs() + 15 * 60_000L
-                            minutes <= 15 -> sleepAt = nowMs() + 30 * 60_000L
-                            minutes <= 30 -> sleepAt = nowMs() + 45 * 60_000L
-                            minutes <= 45 -> sleepAt = nowMs() + 60 * 60_000L
-                            else -> { sleepAt = null; sleepAtChapterEnd = true }
+                        // off, 5, 15, 30, 60 minutes, end of chapter, then off again
+                        val next = when {
+                            sleepAtChapterEnd -> 0
+                            sleepAt == null -> 5
+                            else -> sleepSteps.firstOrNull { it > sleepPick } ?: -1
                         }
+                        sleepAtChapterEnd = next == -1
+                        sleepPick = next.coerceAtLeast(0)
+                        sleepAt = if (next > 0) nowMs() + next * 60_000L else null
                     }
                     AudioChip(Icons.Outlined.Spa, if (sound == com.prayerkey.manna.data.Ambience.NONE) "No sound" else sound.label, on = sound != com.prayerkey.manna.data.Ambience.NONE) {
                         val all = com.prayerkey.manna.data.Ambience.entries
@@ -401,6 +404,8 @@ private fun AudioChip(icon: androidx.compose.ui.graphics.vector.ImageVector, lab
         Text(label, color = if (on) Pk.Gold else Pk.Cream.copy(alpha = .8f), style = PkText.Meta, modifier = Modifier.padding(start = 8.dp))
     }
 }
+
+private val sleepSteps = listOf(5, 15, 30, 60)
 
 private fun nowMs(): Long = kotlinx.datetime.Clock.System.now().toEpochMilliseconds()
 
