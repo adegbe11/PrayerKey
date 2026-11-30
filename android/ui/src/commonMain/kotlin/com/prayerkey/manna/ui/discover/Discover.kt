@@ -23,6 +23,8 @@ enum class DiscoverId(val eyebrow: String, val title: String, val art: DrawableR
     LORDS_PRAYER("Learn to pray", "The Lord's Prayer, line by line", Res.drawable.today_prayer_violet),
     QUIZ("Play", "Bible quiz", Res.drawable.discovery_cover_5),
     LEARN("Learn", "Lessons and the 66 books", Res.drawable.today_manuscript_hero),
+    GUIDES("Learn", "Guides", Res.drawable.onboarding_read_v3),
+    BIBLE_SEARCH("Scripture", "Search the Bible", Res.drawable.bible_cover_red),
     CHURCH_YEAR("Calendar", "The church year", Res.drawable.discovery_cover_1),
     SAVED("Yours", "Saved", Res.drawable.onboarding_journal_v3),
 }
@@ -45,6 +47,8 @@ fun DiscoverHost(id: DiscoverId, onClose: () -> Unit) {
             DiscoverId.LORDS_PRAYER -> LordsPrayerWalk(onClose)
             DiscoverId.QUIZ -> BibleQuizScreen(onClose)
             DiscoverId.LEARN -> LearnScreen(onClose)
+            DiscoverId.GUIDES -> GuidesScreen(onClose)
+            DiscoverId.BIBLE_SEARCH -> BibleSearchScreen(onOpenVerse = null, onClose = onClose)
             DiscoverId.CHURCH_YEAR -> ChurchYearScreen(onClose)
             DiscoverId.SAVED -> SavedHubScreen(onClose)
         }

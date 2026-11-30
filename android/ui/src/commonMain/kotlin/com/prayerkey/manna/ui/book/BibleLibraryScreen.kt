@@ -12,6 +12,7 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.AutoStories
 import androidx.compose.material.icons.outlined.Style
@@ -48,6 +49,8 @@ fun BibleLibraryScreen(
     var query by remember { mutableStateOf("") }
     var selectedBook by remember { mutableStateOf<BibleBook?>(null) }
     var viewMenuOpen by remember { mutableStateOf(false) }
+    var searchOpen by remember { mutableStateOf(false) }
+    var aboutBook by remember { mutableStateOf<String?>(null) }
     val listState = rememberLazyListState()
     val books = remember(oldTestament, query) {
         BibleCanon.books.filter { it.oldTestament == oldTestament }
@@ -105,6 +108,15 @@ fun BibleLibraryScreen(
                     decorationBox = { inner -> if (query.isBlank()) Text("Search Bible books", color = cs.onSurface.copy(alpha = .40f), fontFamily = UtilitySans, fontSize = 15.sp); inner() },
                 )
             }
+            // the whole Bible, not just the book names
+            Box(
+                Modifier.padding(start = 10.dp).size(50.dp).clip(RoundedCornerShape(15.dp)).background(cs.surface)
+                    .border(1.dp, cs.outlineVariant, RoundedCornerShape(15.dp))
+                    .clickable { searchOpen = true },
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(Icons.Outlined.Search, "Search the Bible", tint = cs.primary, modifier = Modifier.size(21.dp))
+            }
         }
 
         Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -146,7 +158,16 @@ fun BibleLibraryScreen(
         ModalBottomSheet(onDismissRequest = { selectedBook = null }, containerColor = cs.surface) {
             Column(Modifier.fillMaxWidth().padding(horizontal = 22.dp).padding(bottom = 30.dp)) {
                 Text(book.name, color = cs.onSurface, fontFamily = DisplaySerif, fontSize = 30.sp, fontWeight = FontWeight.Bold)
-                Text("Choose a chapter", color = cs.onSurface.copy(alpha = .50f), fontFamily = UtilitySans, fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 5.dp, bottom = 16.dp))
+                Text("Choose a chapter", color = cs.onSurface.copy(alpha = .50f), fontFamily = UtilitySans, fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 5.dp, bottom = 12.dp))
+                Row(
+                    Modifier.fillMaxWidth().padding(bottom = 14.dp).clip(RoundedCornerShape(14.dp)).background(cs.background)
+                        .clickable { aboutBook = book.name; selectedBook = null }.padding(horizontal = 14.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(Icons.Outlined.Info, null, tint = cs.primary, modifier = Modifier.size(19.dp))
+                    Text("About this book", color = cs.onSurface, fontFamily = UtilitySans, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f).padding(start = 10.dp))
+                    Icon(Icons.Outlined.ChevronRight, null, tint = cs.onSurface.copy(alpha = .35f), modifier = Modifier.size(18.dp))
+                }
                 androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
                     columns = androidx.compose.foundation.lazy.grid.GridCells.Fixed(5),
                     modifier = Modifier.heightIn(max = 470.dp),
@@ -161,6 +182,30 @@ fun BibleLibraryScreen(
                     }
                 }
             }
+        }
+    }
+
+    if (searchOpen) {
+        androidx.compose.ui.window.Dialog(
+            onDismissRequest = { searchOpen = false },
+            properties = com.prayerkey.manna.ui.platform.fullScreenDialog(),
+        ) {
+            com.prayerkey.manna.ui.discover.BibleSearchScreen(
+                onOpenVerse = { book, chapter, _ -> searchOpen = false; onOpenChapter(book, chapter) },
+                onClose = { searchOpen = false },
+            )
+        }
+    }
+    aboutBook?.let { name ->
+        androidx.compose.ui.window.Dialog(
+            onDismissRequest = { aboutBook = null },
+            properties = com.prayerkey.manna.ui.platform.fullScreenDialog(),
+        ) {
+            com.prayerkey.manna.ui.discover.AboutBookScreen(
+                bookName = name,
+                onStartReading = { aboutBook = null; onOpenChapter(name, 1) },
+                onClose = { aboutBook = null },
+            )
         }
     }
 }

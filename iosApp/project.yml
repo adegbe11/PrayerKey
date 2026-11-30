@@ -33,6 +33,8 @@ targets:
         buildPhase: resources
       - path: ../android/app/src/main/assets/prayers-of-the-day.json
         buildPhase: resources
+      - path: ../android/app/src/main/assets/bible-companion.json
+        buildPhase: resources
     preBuildScripts:
       - name: Compile the shared Kotlin
         basedOnDependencyAnalysis: false

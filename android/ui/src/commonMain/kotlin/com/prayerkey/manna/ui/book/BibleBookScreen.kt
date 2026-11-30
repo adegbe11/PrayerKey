@@ -34,6 +34,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.outlined.BookmarkBorder
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.foundation.layout.heightIn
@@ -212,6 +214,8 @@ fun BibleBookScreen(
     var landOnLast by remember { mutableStateOf(false) }
     var verses by remember { mutableStateOf<List<BibleVerse>>(emptyList()) }
     var sizeOpen by remember { mutableStateOf(false) }
+    var searchOpen by remember { mutableStateOf(false) }
+    var aboutOpen by remember { mutableStateOf(false) }
     var bookHeight by remember { mutableFloatStateOf(0f) }
 
     /* You meet a Bible by its cover, not by page one. The board swings open
@@ -712,11 +716,12 @@ fun BibleBookScreen(
                 .graphicsLayer { alpha = cover.value },
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(
-                "PrayerKey", color = BookInk.copy(alpha = .55f), fontFamily = BookSerif,
-                fontSize = 17.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 2.sp,
-                modifier = Modifier.weight(1f),
-            )
+            // the wordmark gave way to search and About this book; the book's name sits just below
+            Spacer(Modifier.weight(1f))
+            EdgeIcon(Icons.Outlined.Search, "Search the Bible") { searchOpen = true }
+            Spacer(Modifier.width(8.dp))
+            EdgeIcon(Icons.Outlined.Info, "About ${here.book.name}") { aboutOpen = true }
+            Spacer(Modifier.width(8.dp))
             /* The bookmark used to be a silk ribbon hanging down the gutter.
                Whatever margin it was given it lay across the first character
                of the opening lines, so it is a mark in the chrome now: filled
@@ -791,6 +796,40 @@ fun BibleBookScreen(
             com.prayerkey.manna.ui.bible.MarkSheet("${here.book.name} ${here.chapter}:${v.verse}", v.text) { markVerse = null }
         }
 
+        if (searchOpen) {
+            androidx.compose.ui.window.Dialog(
+                onDismissRequest = { searchOpen = false },
+                properties = com.prayerkey.manna.ui.platform.fullScreenDialog(),
+            ) {
+                com.prayerkey.manna.ui.discover.BibleSearchScreen(
+                    onOpenVerse = { book, chapter, _ ->
+                        searchOpen = false
+                        val index = BibleCanon.indexOf(book, chapter)
+                        if (index >= 0) { chapterIndex = index; pageIndex = 0 }
+                        if (closed) scope.launch { cover.animateTo(1f, tween(760)); closed = false }
+                    },
+                    onClose = { searchOpen = false },
+                )
+            }
+        }
+        if (aboutOpen) {
+            val book = here.book.name
+            androidx.compose.ui.window.Dialog(
+                onDismissRequest = { aboutOpen = false },
+                properties = com.prayerkey.manna.ui.platform.fullScreenDialog(),
+            ) {
+                com.prayerkey.manna.ui.discover.AboutBookScreen(
+                    bookName = book,
+                    onStartReading = {
+                        aboutOpen = false
+                        val index = BibleCanon.indexOf(book, 1)
+                        if (index >= 0) { chapterIndex = index; pageIndex = 0 }
+                    },
+                    onClose = { aboutOpen = false },
+                )
+            }
+        }
+
         // drawn last, or the book paints over it
         if (sizeOpen) {
             Row(
@@ -817,6 +856,19 @@ fun BibleBookScreen(
             }
         }
 
+    }
+}
+
+@Composable
+private fun EdgeIcon(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit) {
+    Box(
+        Modifier.size(34.dp).clip(RoundedCornerShape(99.dp))
+            .background(BookInk.copy(alpha = .05f))
+            .border(1.dp, P.rule.copy(alpha = .4f), RoundedCornerShape(99.dp))
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(icon, label, tint = P.caption, modifier = Modifier.size(17.dp))
     }
 }
 

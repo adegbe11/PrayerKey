@@ -23,6 +23,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.Check
@@ -217,6 +218,14 @@ fun MarkSheet(ref: String, text: String, onDismiss: () -> Unit) {
     var cardOpen by remember { mutableStateOf(false) }
     var studyOpen by remember { mutableStateOf(false) }
     var prayOpen by remember { mutableStateOf(false) }
+    // "Pray it": the first prayer the companion pairs with this verse's book
+    val topics = remember { com.prayerkey.manna.data.LocalPrayerTopics.load(context) }
+    val related = remember(ref, topics) {
+        val book = ref.substringBeforeLast(' ')
+        com.prayerkey.manna.data.BibleCompanion.book(context, book)?.relatedPrayers
+            ?.firstNotNullOfOrNull { slug -> topics.firstOrNull { it.slug == slug } }
+    }
+    var relatedOpen by remember { mutableStateOf(false) }
 
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = Color(0xFFF7F4FC)) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 22.dp).padding(bottom = 34.dp)) {
@@ -259,6 +268,24 @@ fun MarkSheet(ref: String, text: String, onDismiss: () -> Unit) {
                     Share.cards.shareVerse(context, VerseCard(ref, "KJV", text, ""))
                 }
             }
+            related?.let { topic ->
+                Row(
+                    Modifier.fillMaxWidth().padding(top = 14.dp).clip(RoundedCornerShape(14.dp))
+                        .clickable { speaker?.stop(); relatedOpen = true }.padding(horizontal = 6.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text("Pray it", fontFamily = UtilitySans, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = Violet)
+                    Text(
+                        topic.title, Modifier.weight(1f).padding(start = 10.dp),
+                        fontFamily = UtilitySans, fontSize = 14.sp, color = Muted, maxLines = 1,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    )
+                    Icon(
+                        androidx.compose.material.icons.Icons.AutoMirrored.Outlined.KeyboardArrowRight, null,
+                        tint = Muted, modifier = Modifier.size(18.dp),
+                    )
+                }
+            }
         }
     }
     if (cardOpen) {
@@ -269,6 +296,11 @@ fun MarkSheet(ref: String, text: String, onDismiss: () -> Unit) {
     if (studyOpen) {
         Dialog(onDismissRequest = { studyOpen = false }, properties = fullScreenDialog()) {
             VerseStudyScreen(ref = ref, text = text, onClose = { studyOpen = false })
+        }
+    }
+    if (relatedOpen && related != null) {
+        Dialog(onDismissRequest = { relatedOpen = false }, properties = fullScreenDialog()) {
+            com.prayerkey.manna.ui.screens.PrayerTopicPage(related, topics, onKeep = null, onClose = { relatedOpen = false })
         }
     }
     if (prayOpen) {
