@@ -116,8 +116,8 @@ internal val StudioPhotos = listOf(
 )
 
 internal data class StudioSpec(
-    val backdrop: StudioBackdrop = StudioPhotos.first { it.name == "Evening" },
-    val font: StudioFont = StudioFont.Book,
+    val backdrop: StudioBackdrop = StudioBolds.first(),
+    val font: StudioFont = StudioFont.Sans,
     val size: StudioSize = StudioSize.Medium,
     val centred: Boolean = true,
     val lightText: Boolean = true,
@@ -138,6 +138,7 @@ internal fun DrawScope.paintStudioCard(
     photo: ImageBitmap?,
     measurer: TextMeasurer,
 ) {
+    (spec.backdrop as? StudioBold)?.let { return paintBoldCard(spec, it, verse, reference, measurer) }
     val w = spec.shape.w.toFloat()
     val h = spec.shape.h.toFloat()
     val ink = if (spec.lightText) Color.White else InkDark
@@ -175,6 +176,7 @@ internal fun DrawScope.paintStudioCard(
                 size = Size(w, h),
             )
         }
+        is StudioBold -> Unit
     }
 
     // the words

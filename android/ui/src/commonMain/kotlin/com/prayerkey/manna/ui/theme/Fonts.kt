@@ -53,13 +53,17 @@ fun LoadPkFonts() {
         Font(Res.font.spectral_medium, FontWeight.Medium),
         Font(Res.font.spectral_semi_bold, FontWeight.SemiBold),
     )
-    val display = FontFamily(variable(Res.font.playfair_display, 600), variable(Res.font.playfair_display, 700))
+    val display = FontFamily(
+        variable(Res.font.playfair_display, 600), variable(Res.font.playfair_display, 700),
+        variable(Res.font.playfair_display, 800), variable(Res.font.playfair_display, 900),
+    )
     val book = FontFamily(
         variable(Res.font.lora, 400), variable(Res.font.lora, 500), variable(Res.font.lora, 600), variable(Res.font.lora, 700),
         variable(Res.font.lora_italic, 400, true), variable(Res.font.lora_italic, 500, true), variable(Res.font.lora_italic, 600, true),
     )
     val utility = FontFamily(
         variable(Res.font.inter, 400), variable(Res.font.inter, 500), variable(Res.font.inter, 600), variable(Res.font.inter, 700),
+        variable(Res.font.inter, 800), variable(Res.font.inter, 900),
     )
     val caps = FontFamily(
         variable(Res.font.cinzel, 400), variable(Res.font.cinzel, 600), variable(Res.font.cinzel, 700), variable(Res.font.cinzel, 900),

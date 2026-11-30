@@ -172,7 +172,12 @@ internal fun ShareStudioScreen(reference: String, text: String, onClose: () -> U
             }
             Box(Modifier.fillMaxWidth().height(132.dp), contentAlignment = Alignment.Center) {
                 when (tab) {
-                    StudioTab.Background -> BackdropChoices(spec.backdrop) { b -> change { it.copy(backdrop = b, lightText = b.lightText) } }
+                    StudioTab.Background -> BackdropChoices(spec.backdrop) { b ->
+                        change {
+                            val toBold = b is StudioBold && it.backdrop !is StudioBold
+                            it.copy(backdrop = b, lightText = b.lightText, font = if (toBold) StudioFont.Sans else it.font)
+                        }
+                    }
                     StudioTab.Text -> TextChoices(spec, ::change)
                     StudioTab.Shape -> ShapeChoices(spec.shape) { sh -> change { it.copy(shape = sh) } }
                 }
@@ -226,6 +231,27 @@ private fun BackdropChoices(selected: StudioBackdrop, onPick: (StudioBackdrop) -
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        items(StudioBolds, key = { "b" + it.name }) { b ->
+            val on = selected == b
+            Box(
+                Modifier.size(width = 58.dp, height = 74.dp).clip(RoundedCornerShape(12.dp)).background(b.bg)
+                    .border(if (on) 2.5.dp else 1.dp, if (on) Color.White else Color.White.copy(alpha = .15f), RoundedCornerShape(12.dp))
+                    .clickable { onPick(b) },
+            ) {
+                Box(
+                    Modifier.padding(start = 12.dp, top = 15.dp).size(width = 36.dp, height = 46.dp)
+                        .clip(RoundedCornerShape(7.dp)).background(Color(0xFF16121A)),
+                )
+                Box(
+                    Modifier.padding(start = 9.dp, top = 12.dp).size(width = 36.dp, height = 46.dp)
+                        .clip(RoundedCornerShape(7.dp)).background(b.card)
+                        .border(2.dp, Color(0xFF16121A), RoundedCornerShape(7.dp)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text("Aa", fontFamily = UtilitySans, fontWeight = FontWeight.Black, fontSize = 14.sp, color = Color(0xFF16121A))
+                }
+            }
+        }
         items(StudioPhotos, key = { "p" + it.path }) { p ->
             val on = selected == p
             Box(
