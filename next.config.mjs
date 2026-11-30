@@ -91,9 +91,24 @@ const nextConfig = {
     ];
   },
 
-  // Redirect bare /admin to /admin (handled in page), keep /api/health public
   async redirects() {
-    return [];
+    return [
+      // Every prayer used to live at two addresses, /pray/[slug] and
+      // /prayer/[slug], each calling itself the original, so the two copies
+      // competed in search. /prayer has the most traffic and keeps it; a
+      // permanent redirect carries the other copy's standing across.
+      // /pray itself (the composer) and /pray/topics are not prayers and stay.
+      {
+        source:      "/pray/:slug((?!topics$)[^/]+)",
+        destination: "/prayer/:slug",
+        permanent:   true,
+      },
+      // Old addresses Search Console found returning 404, sent to the page
+      // that took their place. (/prayer/joy has no matching prayer and stays 404.)
+      { source: "/prayer/guidance", destination: "/prayer/direction",       permanent: true },
+      { source: "/prayer/fasting",  destination: "/prayer/fasting-prayer",  permanent: true },
+      { source: "/author",          destination: "/author/collins-asein",   permanent: true },
+    ];
   },
 };
 

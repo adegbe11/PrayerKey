@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import LiveStory from "./LiveStory";
+import { findSpokenRefs } from "@/lib/bible/spoken-refs";
 import "./live.css";
 
 interface DetectedVerse {
@@ -10,6 +11,10 @@ interface DetectedVerse {
 }
 interface QueueItem extends DetectedVerse { queueId: string; }
 type ServiceState = "idle" | "live" | "ended";
+/** shared with /live/projector */
+const PROJECTOR_CHANNEL = "prayerkey-live-projector";
+/** this browser's stream overlay room, kept between services */
+const OVERLAY_STORE = "prayerkey-live-overlay";
 type SearchMode   = "book" | "context";
 
 // ── Design tokens — deep navy, iOS-27 / Liquid Glass ─────────────────────────
@@ -210,45 +215,143 @@ export default function LivePage() {
     else if (!goLive) setLiveVerse(null);
   }, [goLive, previewVerse]);
 
+  /* The projector window: whatever is on air here is on the projector there.
+     Both windows are on the church laptop, so they talk through the browser
+     itself; nothing goes through a server. A projector opened late asks what
+     is showing and is told at once. */
+  const projectorRef = useRef<BroadcastChannel | null>(null);
+  const onAirRef = useRef<DetectedVerse | null>(null);
+  useEffect(() => {
+    if (typeof BroadcastChannel === "undefined") return;
+    const channel = new BroadcastChannel(PROJECTOR_CHANNEL);
+    projectorRef.current = channel;
+    const send = () => channel.postMessage({ type: "verse", verse: onAirRef.current });
+    channel.onmessage = (e) => { if (e.data?.type === "hello") send(); };
+    send();
+    const bye = () => channel.postMessage({ type: "bye" });
+    window.addEventListener("pagehide", bye);
+    return () => { window.removeEventListener("pagehide", bye); bye(); channel.close(); projectorRef.current = null; };
+  }, []);
+  useEffect(() => {
+    const onAir = state === "live" ? liveVerse : null;
+    onAirRef.current = onAir;
+    projectorRef.current?.postMessage({ type: "verse", verse: onAir });
+    pushOverlay(onAir);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [liveVerse, state]);
+
+  /* The stream overlay. OBS runs its own browser, so it reads the verse on air
+     from the relay instead. This browser keeps one room for good, so a church
+     sets up the overlay link in OBS once and it works every Sunday. */
+  const [overlayRoom, setOverlayRoom]     = useState<{ room: string; key: string } | null>(null);
+  const [overlayOpen, setOverlayOpen]     = useState(false);
+  const [overlayStatus, setOverlayStatus] = useState<"waiting" | "ok" | "off" | "error">("waiting");
+  const [overlayCopied, setOverlayCopied] = useState(false);
+  const overlayRoomRef = useRef<{ room: string; key: string } | null>(null);
+  const overlayQueue = useRef<{ busy: boolean; next: DetectedVerse | null | undefined }>({ busy: false, next: undefined });
+
+  useEffect(() => {
+    let saved: { room?: string; key?: string } | null = null;
+    try { saved = JSON.parse(localStorage.getItem(OVERLAY_STORE) ?? "null"); } catch { /* private mode */ }
+    let room = saved?.room ?? "", key = saved?.key ?? "";
+    if (!/^[A-Z2-9]{6}$/.test(room) || !/^[A-Za-z0-9_-]{20,64}$/.test(key)) {
+      const pick = (alphabet: string, n: number) =>
+        Array.from(crypto.getRandomValues(new Uint8Array(n)), (b) => alphabet[b % alphabet.length]).join("");
+      room = pick("ABCDEFGHJKLMNPQRSTUVWXYZ23456789", 6);
+      key = pick("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789", 32);
+      try { localStorage.setItem(OVERLAY_STORE, JSON.stringify({ room, key })); } catch { /* private mode */ }
+    }
+    overlayRoomRef.current = { room, key };
+    setOverlayRoom({ room, key });
+    pushOverlay(onAirRef.current);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // one request at a time and always the latest, so a slow request never puts an old verse back
+  function pushOverlay(verse: DetectedVerse | null) {
+    const q = overlayQueue.current;
+    q.next = verse;
+    if (!q.busy) void drainOverlay();
+  }
+  async function drainOverlay() {
+    const q = overlayQueue.current;
+    const owner = overlayRoomRef.current;
+    if (!owner) return;
+    q.busy = true;
+    while (q.next !== undefined) {
+      const v = q.next; q.next = undefined;
+      try {
+        const res = await fetch("/api/live/onair", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...owner, verse: v && { verseRef: v.verseRef, verseText: v.verseText, translation: v.translation } }),
+          keepalive: true,
+        });
+        setOverlayStatus(res.ok ? "ok" : res.status === 503 ? "off" : "error");
+      } catch { setOverlayStatus("error"); }
+    }
+    q.busy = false;
+  }
+  const overlayUrl = overlayRoom && typeof window !== "undefined" ? `${window.location.origin}/live/overlay?room=${overlayRoom.room}` : "";
+
   useEffect(() => {
     if (logRef.current) logRef.current.scrollTop = logRef.current.scrollHeight;
   }, [transcriptLog, transcript]);
 
+  // "John 3 16", "John three sixteen", "first Corinthians 13 4" all read as references
   function extractExplicitRefs(text: string): string[] {
-    const pattern = /\b(Genesis|Exodus|Leviticus|Numbers|Deuteronomy|Joshua|Judges|Ruth|Samuel|Kings|Chronicles|Ezra|Nehemiah|Esther|Job|Psalm(?:s)?|Proverbs|Ecclesiastes|Song|Isaiah|Jeremiah|Lamentations|Ezekiel|Daniel|Hosea|Joel|Amos|Obadiah|Jonah|Micah|Nahum|Habakkuk|Zephaniah|Haggai|Zechariah|Malachi|Matthew|Mark|Luke|John|Acts|Romans|Corinthians|Galatians|Ephesians|Philippians|Colossians|Thessalonians|Timothy|Titus|Philemon|Hebrews|James|Peter|Jude|Revelation|Gen|Exo?|Lev|Num|Deut?|Josh?|Judg?|Sam|Kgs?|Chr|Ps|Prov?|Eccl?|Isa|Jer|Lam|Eze?k?|Dan|Hos|Mal|Matt?|Mk|Lk|Jn|Rev|Rom|Cor|Gal|Eph|Phil|Col|Thess?|Tim|Heb)\s*\d+(?::\d+(?:-\d+)?)?/gi;
-    return [...new Set(Array.from(text.matchAll(pattern), m => m[0].trim()))];
+    return [...new Set(findSpokenRefs(text).map(r => r.label))];
   }
 
-  const detectVerses = useCallback(async (recentChunk: string) => {
-    if (recentChunk.trim().length < 12) return;
-    const explicitRefs = extractExplicitRefs(recentChunk);
-    for (const ref of explicitRefs.slice(0, 2)) {
+  /* The last minute of verses already found: a verse is shown once, not again
+     every time the sentence that named it is looked at. */
+  const recentRefsRef = useRef(new Map<string, number>());
+  function isNewRef(ref: string) {
+    const now = Date.now(), last = recentRefsRef.current.get(ref);
+    if (last && now - last < 60_000) return false;
+    recentRefsRef.current.set(ref, now);
+    return true;
+  }
+
+  // `recentText` is the last few seconds of speech, so a reference split across
+  // two phrases ("Romans 8" ... "28") is still read whole
+  const detectVerses = useCallback(async (recentText: string, newText = recentText) => {
+    if (recentText.trim().length < 4) return;
+    const explicitRefs = extractExplicitRefs(recentText);
+    // the most recently spoken references, not the first ones in the window
+    for (const ref of explicitRefs.slice(-2)) {
       try {
         const sr = await fetch(`/api/bible/search?q=${encodeURIComponent(ref)}&translation=${translation}`);
         const sd = await sr.json(); const top = (sd.results ?? [])[0]; if (!top) continue;
+        if (!isNewRef(top.ref)) continue;
         const v: DetectedVerse = { verseRef: top.ref, verseText: top.text, translation, confidence: 1.0, detectedAt: new Date().toISOString(), source: "ai" };
         setDetections(prev => [v, ...prev.filter(p => p.verseRef !== v.verseRef)].slice(0, 12));
-        // spoken reference = certain — auto-project it in auto mode
+        // a spoken verse is certain: auto-project it in auto mode. A chapter on its
+        // own ("Romans chapter eight") waits in preview for the verse number.
+        const wholeVerse = ref.includes(":");
         setAutoMode(auto => {
-          if (auto) { setPreviewVerse(v); setLiveVerse(v); setGoLive(true); }
+          if (auto && wholeVerse) { setPreviewVerse(v); setLiveVerse(v); setGoLive(true); }
           else { setPreviewVerse(prev => prev ?? v); }
           return auto;
         });
       } catch { /* continue */ }
     }
+    // a reference just said is the verse; no need to also match it as a quote
+    if (extractExplicitRefs(newText).length) return;
     try {
       // Quoted-scripture detection: confidence-gated so normal preaching
       // ("God wants to bless your family") never flashes a wrong verse.
-      const semanticQuery = recentChunk.slice(-350).trim();
+      const semanticQuery = recentText.slice(-350).trim();
       if (semanticQuery.length < 15) return;
       const dr = await fetch("/api/detect-verses", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ transcript: semanticQuery }),
+        // references are read above; the server only matches quoted words here
+        body: JSON.stringify({ transcript: semanticQuery, quotesOnly: true }),
       });
       const det = await dr.json() as { detected: boolean; ref: string; text: string; confidence: number };
       if (!det.detected || det.confidence < 0.65) return;
-      if (explicitRefs.some(ref => ref.toLowerCase().startsWith(det.ref.split(":")[0].toLowerCase()))) return;
+      if (!isNewRef(det.ref)) return;
 
       const v: DetectedVerse = {
         verseRef: det.ref, verseText: det.text, translation,
@@ -278,10 +381,11 @@ export default function LivePage() {
         if (e.results[i].isFinal) finalChunk += t + " "; else interim += t;
       }
       if (finalChunk) {
+        const before = transcriptRef.current.slice(-160);
         transcriptRef.current += finalChunk;
-        const hasRef = /\b(genesis|exodus|leviticus|numbers|deuteronomy|joshua|judges|ruth|samuel|kings|chronicles|ezra|nehemiah|esther|job|psalm|proverbs|ecclesiastes|song|isaiah|jeremiah|lamentations|ezekiel|daniel|hosea|joel|amos|obadiah|jonah|micah|nahum|habakkuk|zephaniah|haggai|zechariah|malachi|matthew|mark|luke|john|acts|romans|corinthians|galatians|ephesians|philippians|colossians|thessalonians|timothy|titus|philemon|hebrews|james|peter|jude|revelation|gen|exo|lev|num|deut|josh|judg|sam|kgs|chr|ps|prov|eccl|isa|jer|lam|ezek|dan|hos|mal|matt|mk|lk|jn|rev|rom|cor|gal|eph|phil|col|thess|tim|heb)\s*\d+/i.test(finalChunk);
+        const hasRef = findSpokenRefs(finalChunk).length > 0;
         setTranscriptLog(prev => [...prev, { text: finalChunk.trim(), detected: hasRef }].slice(-60));
-        detectVerses(finalChunk);
+        detectVerses(before + finalChunk, finalChunk);
       }
       setTranscript(interim);
     };
@@ -561,13 +665,66 @@ export default function LivePage() {
           </span>
 
           {/* Projector */}
-          <a href="/live/projector" target="_blank" style={{
+          <a href="/live/projector" target="prayerkey-projector"
+            onClick={(e) => {
+              // its own window, to drag onto the projector screen; pressing again brings the same one back
+              const w = window.open("/live/projector", "prayerkey-projector", "popup,width=1280,height=720");
+              if (w) { e.preventDefault(); w.focus(); }
+            }}
+            style={{
             padding:"7px 14px", background:"rgba(255,255,255,0.04)",
             border:`1px solid ${BORDER}`, borderRadius:"100px",
             color:T2, fontSize:"10px", fontWeight:600, textDecoration:"none",
             letterSpacing:"0.04em", whiteSpace:"nowrap" as const, boxShadow:HILITE }}>
             Projector ↗
           </a>
+
+          {/* Stream overlay: the link a church adds to OBS / vMix once */}
+          <span style={{ position:"relative" as const }}>
+            <button onClick={() => setOverlayOpen(o => !o)} aria-expanded={overlayOpen} style={{
+              padding:"7px 14px", background: overlayOpen ? "rgba(255,255,255,0.10)" : "rgba(255,255,255,0.04)",
+              border:`1px solid ${BORDER}`, borderRadius:"100px", cursor:"pointer",
+              color:T2, fontSize:"10px", fontWeight:600, letterSpacing:"0.04em",
+              whiteSpace:"nowrap" as const, boxShadow:HILITE, display:"inline-flex", alignItems:"center", gap:"6px" }}>
+              <span style={{ width:"6px", height:"6px", borderRadius:"50%",
+                background: overlayStatus === "ok" ? GREEN : overlayStatus === "waiting" ? "rgba(255,255,255,0.35)" : RED }} />
+              Stream overlay
+            </button>
+            {overlayOpen && (
+              <div role="dialog" aria-label="Stream overlay" style={{
+                position:"absolute" as const, top:"calc(100% + 10px)", right:0, width:"340px", zIndex:50,
+                padding:"16px", borderRadius:"16px", background:"#1C0A30",
+                border:`1px solid rgba(255,255,255,0.12)`, boxShadow:"0 18px 50px rgba(0,0,0,0.5)",
+                color:"#fff", fontSize:"12px", lineHeight:1.5 }}>
+                <div style={{ fontSize:"13px", fontWeight:700, marginBottom:"6px" }}>Stream overlay</div>
+                <div style={{ color:T2, marginBottom:"10px" }}>
+                  In OBS, vMix or Streamlabs, add a Browser Source with this link, 1920 × 1080.
+                </div>
+                <div style={{ display:"flex", gap:"6px" }}>
+                  <input readOnly value={overlayUrl} onFocus={(e) => e.currentTarget.select()} aria-label="Overlay link" style={{
+                    flex:1, minWidth:0, padding:"8px 10px", borderRadius:"10px", border:`1px solid rgba(255,255,255,0.14)`,
+                    background:"rgba(0,0,0,0.3)", color:"#fff", fontSize:"11px", fontFamily:"ui-monospace, Menlo, monospace" }} />
+                  <button onClick={() => { navigator.clipboard?.writeText(overlayUrl).then(() => { setOverlayCopied(true); setTimeout(() => setOverlayCopied(false), 1600); }); }} style={{
+                    padding:"8px 12px", borderRadius:"10px", border:"none", cursor:"pointer",
+                    background:"#F4D03F", color:"#1C0A30", fontWeight:700, fontSize:"11px" }}>
+                    {overlayCopied ? "Copied" : "Copy"}
+                  </button>
+                </div>
+                <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginTop:"10px" }}>
+                  <span style={{ display:"inline-flex", alignItems:"center", gap:"6px", color: overlayStatus === "ok" ? GREEN : overlayStatus === "waiting" ? T2 : RED }}>
+                    <span style={{ width:"6px", height:"6px", borderRadius:"50%", background:"currentColor" }} />
+                    {overlayStatus === "ok" ? "Sending to the overlay"
+                      : overlayStatus === "off" ? "The stream overlay is not switched on for this site yet"
+                      : overlayStatus === "error" ? "Can't reach the overlay. Check the internet."
+                      : "Connecting"}
+                  </span>
+                  <a href={`${overlayUrl}&preview=1`} target="_blank" rel="noreferrer" style={{ color:"#F4D03F", textDecoration:"none", fontWeight:600 }}>
+                    Preview ↗
+                  </a>
+                </div>
+              </div>
+            )}
+          </span>
 
           {/* End — refined red */}
           <button onClick={endService} style={{
