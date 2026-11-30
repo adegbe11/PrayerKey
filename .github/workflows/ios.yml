@@ -8,7 +8,8 @@ name: iOS build
 # can be read from the public API without a signed-in session.
 on:
   push:
-    branches: [ios-port]
+    branches: [ios-port, app-magic]
+    paths: [android/**, iosApp/**, .github/workflows/ios.yml]
   workflow_dispatch:
 
 concurrency:
@@ -19,6 +20,8 @@ jobs:
   kotlin:
     name: Compile shared code and screens for iPhone
     runs-on: macos-15
+    permissions:
+      contents: write
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -56,6 +59,18 @@ jobs:
             msg=$(sed 's/%/%25/g' "$f" | awk '{printf "%s%%0A", $0}')
             echo "::error title=Kotlin (iOS)::$msg"
           done
+
+      - name: Publish the errors to the ios-logs branch
+        if: failure()
+        run: |
+          mkdir -p /tmp/logs && cd /tmp/logs
+          cp $GITHUB_WORKSPACE/android/errors.txt android/build.log /tmp/logs/ 2>/dev/null || true
+          git init -q -b ios-logs
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A
+          git commit -q --allow-empty -m "Kotlin errors for ${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" ios-logs
 
       - name: Run the shared tests on the iPhone simulator
         working-directory: android
@@ -109,6 +124,18 @@ jobs:
             msg=$(sed 's/%/%25/g' "$f" | awk '{printf "%s%%0A", $0}')
             echo "::error title=Xcode::$msg"
           done
+
+      - name: Publish the errors to the ios-logs branch
+        if: failure()
+        run: |
+          mkdir -p /tmp/logs && cd /tmp/logs
+          cp $GITHUB_WORKSPACE/iosApp/errors.txt iosApp/xcode.log /tmp/logs/ 2>/dev/null || true
+          git init -q -b ios-logs
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A
+          git commit -q --allow-empty -m "Xcode errors for ${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" ios-logs
 
       - name: Launch in the simulator and take screenshots
         working-directory: iosApp
