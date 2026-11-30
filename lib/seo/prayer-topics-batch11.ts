@@ -73,7 +73,7 @@ export const BATCH11_PRAYER_TOPICS: PrayerTopic[] = [
     ],
     faqs: [
       { q: "What are good prayer points for a worship team?", a: "Pray that the team worships God themselves first, for unity among singers and musicians, for skill and faithfulness in practice, against pride and offence, for the words to be acceptable to God, for the congregation to meet Him, and for the technical team. The seven prayer points on this page cover each of these with a scripture." },
-      { q: "What scripture can a worship team pray?", a: "Psalm 33:3: Sing unto him a new song; play skilfully with a loud noise. John 4:24: they that worship him must worship him in spirit and in truth. 2 Chronicles 5:13–14, Colossians 3:16, Psalm 19:14 and Psalm 100:2 are also well suited to a worship team." },
+      { q: "What scripture can a worship team pray?", a: "Psalm 33:3: Sing unto him a new song; play skilfully with a loud noise. John 4:24: they that worship him must worship him in spirit and in truth. 2 Chronicles 5:13-14, Colossians 3:16, Psalm 19:14 and Psalm 100:2 are also well suited to a worship team." },
       { q: "What should a worship team pray before a service?", a: "Keep it short and real: give the service to God, ask for unity and clear hearts, pray for the people who will come in, and ask Him to fill the room with His presence. The prayer on this page takes about a minute to pray aloud together." },
       { q: "Can these prayer points be used for a choir or music ministry?", a: "Yes. The same prayer points fit a choir, a band, a music ministry or a youth worship team. Change the names and the details, and pray them before rehearsals as well as services." },
     ],
@@ -141,13 +141,13 @@ export const BATCH11_PRAYER_TOPICS: PrayerTopic[] = [
     howToPray: [
       "Pray at each step of the cycle, not only at the end: the night before retrieval, the morning of transfer and each morning of the wait.",
       "Pray Psalm 139:13 aloud over your body after transfer, and keep a verse card where you will see it.",
-      "When the wait gets hard, pray Philippians 4:6–7 slowly and give God the specific fear you are feeling.",
+      "When the wait gets hard, pray Philippians 4:6-7 slowly and give God the specific fear you are feeling.",
       "Pray with your spouse or one trusted friend. Hannah poured out her soul before the LORD (1 Samuel 1:15), and you do not have to pray alone.",
       "Follow your clinic's medical advice in everything. Prayer and treatment belong together.",
     ],
     faqs: [
       { q: "What is a prayer for successful implantation?", a: "A prayer asking God to let the embryo implant and grow after transfer, to make the body a safe home for it, and to give peace through the wait for the pregnancy test. The prayer on this page can be prayed from transfer day until test day." },
-      { q: "Which Bible verses can I pray during the two-week wait?", a: "Psalm 139:13: thou hast covered me in my mother's womb. Psalm 113:9: He maketh the barren woman to keep house, and to be a joyful mother of children. Philippians 4:6–7, Isaiah 41:10, Genesis 18:14 and 1 Samuel 1:27 are also often prayed while waiting." },
+      { q: "Which Bible verses can I pray during the two-week wait?", a: "Psalm 139:13: thou hast covered me in my mother's womb. Psalm 113:9: He maketh the barren woman to keep house, and to be a joyful mother of children. Philippians 4:6-7, Isaiah 41:10, Genesis 18:14 and 1 Samuel 1:27 are also often prayed while waiting." },
       { q: "Is it okay for Christians to pray about IVF?", a: "Yes. Whatever path you are on to have a child, you can bring every step of it to God: the procedures, the decisions, the money and the emotions. Many Christians pray through IVF and talk through its decisions with their pastor or a counsellor." },
       { q: "How do I pray if the IVF cycle does not work?", a: "Honestly. Tell God how much it hurts. The Psalms are full of grief prayed out loud, and Psalm 56:8 says He keeps your tears. Ask Him for comfort and wisdom about what comes next, and let people around you carry some of it with you." },
     ],
@@ -185,7 +185,7 @@ export const BATCH11_PRAYER_TOPICS: PrayerTopic[] = [
     faqs: [
       { q: "What can I say to encourage NICU parents?", a: "Keep it short and kind: tell them you are praying, that you love them and their baby, and that they do not need to reply. A verse such as Isaiah 40:11 or Psalm 46:1 can say what words cannot. Then offer something practical, like a meal, a lift or looking after their other children." },
       { q: "What is a short prayer for NICU parents?", a: "Lord, hold these parents as they hold their baby. Give them strength for today, rest tonight and peace in every hard moment. Watch over their little one, guide the doctors and nurses, and bring them home together. In Jesus' name, Amen." },
-      { q: "Which Bible verses comfort parents of a premature baby?", a: "Isaiah 40:11, Psalm 46:1, Psalm 139:13–16, Isaiah 41:10, 2 Corinthians 12:9 and Psalm 121:4 are often shared with NICU families. Each speaks of God's care for the weak and His nearness in trouble." },
+      { q: "Which Bible verses comfort parents of a premature baby?", a: "Isaiah 40:11, Psalm 46:1, Psalm 139:13-16, Isaiah 41:10, 2 Corinthians 12:9 and Psalm 121:4 are often shared with NICU families. Each speaks of God's care for the weak and His nearness in trouble." },
       { q: "How is this different from a prayer for a NICU baby?", a: "A prayer for a NICU baby prays for the baby's health and growth. This prayer is for the parents: their strength, sleep, recovery, marriage and peace while their baby is in intensive care. Many families pray both." },
     ],
   },
