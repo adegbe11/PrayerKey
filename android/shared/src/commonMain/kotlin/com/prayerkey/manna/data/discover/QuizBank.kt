@@ -146,7 +146,7 @@ object QuizBank {
         q(JC, "Which friend did Jesus call out of the grave, saying \"come forth\"?", "Lazarus", "Jairus", "Simon", "Joseph", "John", 11, 43),
         q(JC, "On what did Jesus sit as He came into Jerusalem?", "A young ass", "A horse", "A camel", "A chariot", "John", 12, 14),
         q(JC, "What did the crowds cry out as Jesus rode into Jerusalem?", "Hosanna", "Crucify him", "Amen", "Hallelujah", "Matthew", 21, 9),
-        q(JC, "What did Jesus call the first and great commandment?", "Love the Lord thy God with all thy heart", "Keep the sabbath day", "Honour thy father and mother", "Thou shalt not steal", "Matthew", 22, 36, 37),
+        q(JC, "What did Jesus call the first and great commandment?", "Love the Lord thy God with all thy heart", "Keep the sabbath day", "Honour thy father and mother", "Thou shalt not steal", "Matthew", 22, 37, 38),
         q(JC, "For how many pieces of silver did Judas agree to betray Jesus?", "Thirty", "Ten", "Fifty", "One hundred", "Matthew", 26, 15),
         q(JC, "Where did Jesus go to pray before He was taken?", "Gethsemane", "Bethlehem", "Capernaum", "Emmaus", "Matthew", 26, 36),
         q(JC, "How many times did Jesus say Peter would deny Him before the cock crew?", "Three times", "Once", "Seven times", "Twice", "Matthew", 26, 34),
