@@ -161,6 +161,7 @@ fun PrayerKeyOperatingHome(
     var familyAltarOpen by rememberSaveable { mutableStateOf(false) }
     var namedChallengesOpen by rememberSaveable { mutableStateOf(false) }
     var selectedFeature by remember { mutableStateOf<Feature?>(null) }
+    var discoverOpen by remember { mutableStateOf<com.prayerkey.manna.ui.discover.DiscoverId?>(null) }
 
     LaunchedEffect(initialAction) {
         when (initialAction) {
@@ -658,6 +659,8 @@ fun PrayerKeyOperatingHome(
             add(HomeItem("Calendar", "Days you prayed", Res.drawable.onboarding_journal_v3) { prayerCalendarOpen = true })
         }
         HomeSection("More for you", more, visible = 5)
+        Spacer(Modifier.height(18.dp))
+        HomeSection("Discover", com.prayerkey.manna.ui.discover.discoverItems { discoverOpen = it }, visible = 4)
         Spacer(Modifier.height(26.dp))
         /* The page closes on the black Bible - the whole book, where the
            verse card used to hand over one line of it. */
@@ -671,6 +674,10 @@ fun PrayerKeyOperatingHome(
         Spacer(Modifier.height(10.dp))
         HomeSingleRow(HomeItem("Bible", "Verses by topic", Res.drawable.bible_cover_red) { topicalBibleOpen = true })
         Spacer(Modifier.height(24.dp))
+        }
+
+        discoverOpen?.let { id ->
+            com.prayerkey.manna.ui.discover.DiscoverHost(id) { discoverOpen = null }
         }
 
         if (challengeOpen) {
