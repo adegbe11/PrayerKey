@@ -7,7 +7,7 @@ import { semanticVerseSearch } from "@/lib/ai/bible-embeddings";
 
 /**
  * GET /api/bible/search?q=<query>
- * Bible verse search over the bundled public-domain KJV (31,100 verses).
+ * Bible verse search over the bundled public-domain KJV (31,102 verses).
  * Matches by reference ("John 3:16", "Psalm 23", "1 cor 13:4-7"),
  * keyword, or quoted phrase. No AI API — free, instant, works offline.
  */

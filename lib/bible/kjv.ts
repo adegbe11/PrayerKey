@@ -1,6 +1,6 @@
 /**
  * Static KJV Bible engine — zero APIs, zero cost, works offline.
- * Public-domain King James text (31,100 verses) bundled at build time.
+ * Public-domain King James text (31,102 verses) bundled at build time.
  * Powers /api/bible/search, /api/bible/cross-refs, verse pages, and Live Sermon.
  */
 
@@ -99,7 +99,7 @@ export function parseQueryRef(query: string): VerseHit[] | null {
   return out.length ? out : null;
 }
 
-/* ── Keyword / phrase search across all 31,100 verses ─────────────── */
+/* ── Keyword / phrase search across all 31,102 verses ─────────────── */
 const STOP = new Set(["the","and","of","to","a","in","that","he","shall","unto","for","i","his","they","be","is","him","not","them","it","with","all","thou","thy","was","my","which","me","said","but","ye","their","have","will","thee","from","as","are","when","this","out","were","upon","man","you","we","she","her","who","what","there","been","on","at","by","an","or","so","do","did","has","had","your","our","us"]);
 
 function significantWords(text: string): string[] {
