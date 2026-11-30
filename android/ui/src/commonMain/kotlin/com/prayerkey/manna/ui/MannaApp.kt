@@ -150,7 +150,7 @@ fun MannaApp(
             else -> {
                 selected = 0
                 // "has God answered?" opens on Home, at that prayer
-                if (notificationRoute.startsWith("answered:")) homeAction = notificationRoute
+                if (notificationRoute.startsWith("answered:") || notificationRoute.startsWith("discover:")) homeAction = notificationRoute
             }
         }
         showProfile = false

@@ -172,6 +172,11 @@ fun PrayerKeyOperatingHome(
             "bible_session" -> biblePullsOpen = true
             "midnight" -> hourCard = "midnight"
             "warfare" -> selectedFeature = Feature("Warfare prayer", "", Icons.Outlined.Shield, Hub.PRAY)
+            // "discover:QUIZ" opens that Discover feature
+            else -> if (initialAction?.startsWith("discover:") == true) {
+                discoverOpen = com.prayerkey.manna.ui.discover.DiscoverId.entries
+                    .firstOrNull { it.name == initialAction.removePrefix("discover:") }
+            }
         }
         if (initialAction != null) onInitialActionConsumed()
     }

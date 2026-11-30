@@ -144,8 +144,10 @@ private fun FeelingTile(f: Feeling, onClick: () -> Unit) {
         contentAlignment = Alignment.BottomStart,
     ) {
         Text(
-            f.name, fontFamily = BookSerif, fontWeight = FontWeight.Medium, fontSize = 15.sp, lineHeight = 19.sp,
-            color = Pk.Charcoal, maxLines = 3,
+            // a long single word such as "Overwhelmed" gets a smaller size so it never breaks mid word
+            f.name, fontFamily = BookSerif, fontWeight = FontWeight.Medium,
+            fontSize = if (f.name.split(' ').any { it.length > 9 }) 13.sp else 15.sp, lineHeight = 19.sp,
+            color = Pk.Charcoal, maxLines = 3, softWrap = true,
         )
     }
 }
