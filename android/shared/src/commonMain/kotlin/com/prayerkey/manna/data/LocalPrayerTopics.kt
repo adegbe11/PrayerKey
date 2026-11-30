@@ -25,7 +25,7 @@ import kotlinx.serialization.json.jsonObject
 object LocalPrayerTopics {
 
     /**
-     * The 543 prayers, parsed once.
+     * The 548 prayers, parsed once.
      *
      * There was no cache at all: six screens call load(), and each one read
      * and parsed the whole asset again. Home does it on every cold start
@@ -62,8 +62,19 @@ object LocalPrayerTopics {
             prayer = editorialPrayer(item.optString("prayer")),
             scripture = scripture.mapNotNull { (it as? JsonObject)?.let { s -> s.optString("ref") to s.optString("text") } },
             prayerPoints = points.map { (it as? JsonPrimitive)?.contentOrNull.orEmpty() },
+            guide = item.strings("guide"),
+            context = item.optString("context"),
+            faqs = (item.optArray("faqs") ?: JsonArray(emptyList())).mapNotNull {
+                (it as? JsonObject)?.let { f -> f.optString("q") to f.optString("a") }
+            },
+            related = item.strings("related"),
+            phrase = item.optString("phrase"),
+            summary = item.optString("summary"),
         )
     }
+
+    private fun JsonObject.strings(key: String): List<String> =
+        (optArray(key) ?: JsonArray(emptyList())).mapNotNull { (it as? JsonPrimitive)?.contentOrNull }
 
     /** Removes outcome guarantees and fundraising-style clichés from legacy copy. */
     private fun editorialPrayer(source: String): String {

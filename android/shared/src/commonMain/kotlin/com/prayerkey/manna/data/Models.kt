@@ -95,6 +95,14 @@ data class PrayerTopic(
     val prayer: String,
     val scripture: List<Pair<String, String>>,
     val prayerPoints: List<String>,
+    /** The rest of the prayer's page, as prayerkey.com shows it. Empty where it was not written. */
+    val guide: List<String> = emptyList(),
+    val context: String = "",
+    val faqs: List<Pair<String, String>> = emptyList(),
+    val related: List<String> = emptyList(),
+    /** The title as it reads inside a sentence: "prayer before a first date". */
+    val phrase: String = "",
+    val summary: String = "",
 )
 
 data class RemoteVerse(val reference: String, val text: String, val translation: String)

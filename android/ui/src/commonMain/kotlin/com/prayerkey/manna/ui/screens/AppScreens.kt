@@ -1118,7 +1118,7 @@ private fun SheetSection(label: String) {
  * the eye loses its place and there is nowhere to breathe — so this groups
  * whole sentences without altering a word of them.
  */
-private fun prayerParagraphs(prayer: String): List<String> {
+internal fun prayerParagraphs(prayer: String): List<String> {
     val blank = prayer.split(Regex("\\n\\s*\\n")).map { it.trim() }.filter { it.isNotEmpty() }
     if (blank.size > 1) return blank
 

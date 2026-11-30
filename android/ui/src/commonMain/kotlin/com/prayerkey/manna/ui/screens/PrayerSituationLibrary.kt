@@ -48,6 +48,7 @@ private val situationStyles = listOf(
 fun PrayerSituationLibrary(
     topics: List<PrayerTopic>, loading: Boolean, onRetry: () -> Unit,
     onBack: () -> Unit, onSelect: (String) -> Unit,
+    onPrayer: ((PrayerTopic) -> Unit)? = null,
 ) {
     var query by remember { mutableStateOf("") }
     val grouped = remember(topics, query) {
@@ -55,6 +56,11 @@ fun PrayerSituationLibrary(
             .map { (category, prayers) -> category to prayers.size }
             .filter { query.isBlank() || it.first.contains(query, true) }
             .sortedWith(compareBy<Pair<String, Int>> { categoryRank(it.first) }.thenBy { it.first })
+    }
+    // a search also finds the prayers themselves, by title
+    val matches = remember(topics, query) {
+        if (query.isBlank() || onPrayer == null) emptyList()
+        else topics.filter { it.title.contains(query.trim(), true) }.take(40)
     }
     val cs = MaterialTheme.colorScheme
     Column(Modifier.fillMaxSize().background(cs.background).statusBarsPadding()) {
@@ -91,6 +97,18 @@ fun PrayerSituationLibrary(
                 horizontalArrangement = Arrangement.spacedBy(11.dp),
                 verticalArrangement = Arrangement.spacedBy(11.dp),
             ) {
+                items(matches, key = { "p-" + it.slug }, span = { androidx.compose.foundation.lazy.grid.GridItemSpan(2) }) { topic ->
+                    Row(
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(cs.surface)
+                            .clickable { onPrayer?.invoke(topic) }.padding(horizontal = 18.dp, vertical = 15.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text(topic.title, fontFamily = DisplaySerif, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+                            Text(topic.category, fontSize = 12.sp, color = cs.onSurface.copy(alpha = .6f))
+                        }
+                    }
+                }
                 items(grouped, key = { it.first }) { (category, _) ->
                     val style = situationStyles[kotlin.math.abs(category.hashCode()) % situationStyles.size]
                     Box(

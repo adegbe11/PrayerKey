@@ -129,8 +129,14 @@ class AppViewModel(private val context: PlatformContext, private val store: Mann
             // here costs nothing, because the deck is already up
             runCatching { com.prayerkey.manna.data.PrayerKeyApi.prayerTopics() }
                 .onSuccess { remote ->
-                    if (remote.isNotEmpty()) withContext(Dispatchers.Main) {
-                        _topics.value = remote
+                    /* The bundled prayers win: they carry the full King James
+                       verses and the whole page for each prayer, where the
+                       site's catalogue is shorter. The site only adds prayers
+                       written after this version of the app. */
+                    val known = local.mapTo(HashSet()) { it.slug }
+                    val added = remote.filter { it.slug !in known }
+                    if (local.isEmpty() || added.isNotEmpty()) withContext(Dispatchers.Main) {
+                        _topics.value = local + added
                         _topicsReady.value = true
                     }
                 }

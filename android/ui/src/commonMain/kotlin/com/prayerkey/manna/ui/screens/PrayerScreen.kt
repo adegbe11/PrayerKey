@@ -97,9 +97,20 @@ fun PrayerScreen(
         com.prayerkey.manna.ui.home.BedtimeScreen(onClose = { bedtimeOpen = false })
     }
 
+    // the whole prayer page, as prayerkey.com shows it
+    selectedTopic?.let { topic ->
+        androidx.compose.ui.window.Dialog({ selectedTopic = null }, com.prayerkey.manna.ui.platform.fullScreenDialog()) {
+            PrayerTopicPage(
+                first = topic, all = topics,
+                onKeep = { t -> onSavePrayer(t.title, GeneratedPrayer(t.slug, t.title, t.prayer, "", t.scripture)) },
+                onClose = { selectedTopic = null },
+            )
+        }
+    }
+
     if (deckOpen) {
         if (category == null) {
-            PrayerSituationLibrary(topics, topics.isEmpty() && !topicsReady, onLoadTopics, { deckOpen = false }) { category = it }
+            PrayerSituationLibrary(topics, topics.isEmpty() && !topicsReady, onLoadTopics, { deckOpen = false }, { category = it }, onPrayer = { selectedTopic = it })
         } else {
             val cards = remember(topics, category) { topics.filter { it.category.equals(category, true) } }
             Box(Modifier.fillMaxSize().background(PrayBlack)) {
@@ -205,14 +216,6 @@ fun PrayerScreen(
         }
     }
 
-    selectedTopic?.let { topic ->
-        ModalBottomSheet(onDismissRequest = { selectedTopic = null }, containerColor = Pk.Cream) {
-            Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 12.dp).padding(bottom = 36.dp)) {
-                Text(topic.title, fontFamily = DisplaySerif, fontWeight = FontWeight.Bold, fontSize = 28.sp, color = Pk.Charcoal)
-                Text(topic.prayer, Modifier.padding(top = 18.dp), fontFamily = BookSerif, fontSize = 18.sp, lineHeight = 28.sp, color = Pk.Charcoal)
-            }
-        }
-    }
 }
 
 @Composable private fun RoundAction(icon: androidx.compose.ui.graphics.vector.ImageVector, description: String, action: () -> Unit) = Surface(onClick = action, shape = CircleShape, color = PrayPanel, border = BorderStroke(1.dp, PrayLine)) {
