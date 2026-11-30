@@ -67,6 +67,20 @@ export function getVerseText(slug: string, chapter: number, verse: number): stri
   return chapters?.[chapter - 1]?.[verse - 1] ?? null;
 }
 
+/* A chapter for reading: margin notes dropped as in clean(), but the words the
+   translators supplied keep their {braces}, so the reader can set them in
+   italics the way a printed King James Bible does. */
+const markSupplied = (s: string) =>
+  s.replace(/\s*\{[^{}]*:[^{}]*\}/g, "")
+    .replace(/\s+([,.;:!?])/g, "$1")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+
+export function getChapterMarked(slug: string, chapter: number): string[] {
+  const i = BIBLE_BOOKS.findIndex((b) => b.slug === slug);
+  return (KJV[i]?.chapters[chapter - 1] ?? []).map(markSupplied);
+}
+
 export interface VerseHit { ref: string; text: string; match: "direct" | "semantic" }
 
 /* ── Reference parsing: "John 3:16", "john 3:16-18", "Psalm 23" ───── */

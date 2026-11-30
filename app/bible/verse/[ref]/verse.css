@@ -90,6 +90,14 @@
   transition: transform 200ms var(--pk-spring, ease), color 200ms ease;
 }
 .vs-chapter__all:hover { transform: translateY(-2px); color: var(--pk-violet); }
+.vs-read {
+  display: flex; align-items: center; justify-content: center; width: fit-content; min-height: 46px; margin: 16px auto 0; padding: 0 24px;
+  border-radius: 999px; background: #F4EAD5; color: #2B2118; text-decoration: none;
+  font: 500 16px/1 var(--pk-font-book);
+  box-shadow: 0 0 0 1px rgba(80, 55, 25, 0.16), 0 10px 24px -14px rgba(60, 35, 10, 0.45);
+  transition: transform 200ms var(--pk-spring, ease);
+}
+.vs-read:hover { transform: translateY(-2px); }
 
 /* ── where else the Bible says it ── */
 .vs-cross { max-width: 760px; margin: 0 auto; padding: clamp(80px, 10vw, 130px) 0 0; }

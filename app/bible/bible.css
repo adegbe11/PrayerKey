@@ -94,6 +94,14 @@
 .bh-hints { margin: 22px 0 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 20px; animation: bh-rise 1.1s var(--bh-ease) 0.3s both; }
 .bh-hints button { padding: 6px 0; border: 0; background: none; font: 500 15px/1 var(--pk-font-sans); color: rgba(255, 255, 255, 0.62); transition: color 200ms ease; }
 .bh-hints button:hover { color: #ffd68c; }
+.bh-open {
+  display: inline-flex; align-items: center; gap: 10px; min-height: 46px; margin: 26px auto 0; padding: 0 22px;
+  border-radius: 999px; background: #F4EAD5; color: #2B2118; text-decoration: none;
+  font: 500 16px/1 var(--pk-font-book); box-shadow: 0 14px 40px rgba(0, 0, 0, 0.35);
+  animation: bh-rise 1.1s var(--bh-ease) 0.4s both; transition: transform 200ms ease;
+}
+.bh-open:hover { transform: translateY(-2px); }
+.bh-open small { font: 500 13px/1 var(--pk-font-sans); color: #9B1C1C; }
 
 .bh-spin { width: 18px; height: 18px; border-radius: 50%; border: 2px solid rgba(42, 18, 0, 0.25); border-top-color: #2a1200; animation: bh-turn 0.7s linear infinite; }
 .bh-spin--dark { display: inline-block; width: 14px; height: 14px; vertical-align: -2px; margin-right: 8px; border-color: rgba(98, 0, 237, 0.2); border-top-color: var(--pk-violet); }
@@ -204,5 +212,5 @@
   .bh-spine { scroll-snap-align: start; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .bh-kicker, .bh-title, .bh-search, .bh-hints, .bh-verses > li, .bh-related__item { animation: none; }
+  .bh-kicker, .bh-title, .bh-search, .bh-hints, .bh-open, .bh-verses > li, .bh-related__item { animation: none; }
 }

@@ -223,6 +223,9 @@ export default async function BibleVersePage({ params }: { params: { ref: string
                 </span>
               ))}
             </ChapterWindow>
+            <Link href={`/bible/${book.slug}/${chapter}#v${verse}`} className="vs-read">
+              Read {book.name === "Psalms" ? "Psalm" : book.name} {chapter}
+            </Link>
           </section>
         )}
 

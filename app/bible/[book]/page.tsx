@@ -188,7 +188,7 @@ export default function BibleBookPage({ params }: { params: { book: string } }) 
           <ol className={openings.length ? "bk-ch" : "bk-ch bk-ch--compact"}>
             {Array.from({ length: book.chapters }, (_, i) => i + 1).map((ch) => (
               <li key={ch} style={{ "--i": Math.min(ch - 1, 24) } as React.CSSProperties}>
-                <Link href={`/bible/verse/${book.slug}-${ch}-1`} aria-label={`${book.name} chapter ${ch}`}>
+                <Link href={`/bible/${book.slug}/${ch}`} aria-label={`${book.name} chapter ${ch}`}>
                   <span className="bk-ch__n">{ch}</span>
                   {openings.length > 0 && <span className="bk-ch__first">{openings[ch - 1]}</span>}
                   <span className="bk-ch__count">{book.verses[ch - 1]} verses</span>
