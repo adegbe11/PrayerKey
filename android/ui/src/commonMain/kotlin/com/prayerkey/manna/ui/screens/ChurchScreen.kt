@@ -73,6 +73,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.window.Dialog
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
 import com.prayerkey.manna.ui.theme.*
 import kotlinx.coroutines.delay
 import kotlinx.datetime.LocalDate
@@ -148,10 +150,29 @@ fun ChurchScreen(
     }
 
     fun begin() {
-        // Android's continuous recognizer is the primary live-caption path.
-        // The service falls back to the downloaded Vosk model only on devices
-        // that do not provide a system recognizer.
-        record()
+        /* The phone's own model is the main ear: it records the whole service
+           and writes it out with no gaps, no signal and nothing sent away. If
+           it is not on this phone yet, offer it (once per Start, never
+           remembered as "no"); declining still records, with the phone's
+           speech service writing the captions instead. */
+        if (Sermons.engine.capturesOffline(context, language) && !Sermons.engine.isModelInstalled(context)) offerCaptions = true
+        else record()
+    }
+
+    /* A sermon cut off by a crash, a dead battery or the app being closed. */
+    var unfinished by remember { mutableStateOf<List<com.prayerkey.manna.ui.church.UnfinishedSermon>>(emptyList()) }
+    LaunchedEffect(listening, stage) {
+        if (!listening && stage == Stage.Ready) unfinished = withContext(Dispatchers.Default) { Sermons.engine.unfinished(context) }
+    }
+    fun keepUnfinished(u: com.prayerkey.manna.ui.church.UnfinishedSermon) {
+        val note = if (u.transcript.isBlank()) SermonArranger.Note(
+            title = "Sermon · ${todayLabel()}", scriptures = u.references, points = emptyList(),
+            quotes = emptyList(), takeaway = "", transcript = "",
+        ) else SermonArranger.arrange(u.transcript, u.references, language)
+        onSaveNote(note, u.minutes, u.audioPath)
+        Sermons.engine.settle(context, u.startedAt)
+        unfinished = unfinished - u
+        showToast(context, "Saved to your sermon notes", long = false)
     }
 
     if (offerCaptions) {
@@ -222,6 +243,9 @@ fun ChurchScreen(
     ) {
         when (stage) {
             Stage.Ready -> ReadyView(
+                unfinished = unfinished.firstOrNull(),
+                onKeepUnfinished = ::keepUnfinished,
+                onDropUnfinished = { u -> Sermons.engine.settle(context, u.startedAt); unfinished = unfinished - u },
                 notes = notes,
                 language = language,
                 onLanguage = { pickLanguage = true },
@@ -265,7 +289,8 @@ fun ChurchScreen(
         onClose = { pickLanguage = false },
     )
 
-    openNote?.let { saved ->
+    // follow the stored note, so an improved transcript shows the moment it is saved
+    openNote?.let { picked -> notes.firstOrNull { it.id == picked.id } ?: picked }?.let { saved ->
         SavedNoteSheet(saved, language, onRefine = onRefineNote, onClose = { openNote = null }, onDelete = { onDeleteNote(saved.id); openNote = null })
     }
 }
@@ -317,9 +342,10 @@ private fun CaptionsOffer(onSkip: () -> Unit, onReady: () -> Unit) {
                 is com.prayerkey.manna.ui.church.ModelState.Failed ->
                     "That did not download: ${s.reason}. Recording still works, you can try again."
                 else ->
-                    "See the sermon written out as it is spoken, and catch the verses " +
-                        "quoted. It runs on your phone, so it works with no signal and costs " +
-                        "nothing. You only need this once."
+                    "Keeps a recording of the whole service and writes it out as it is " +
+                        "spoken, with no gaps, and catches the verses quoted. It runs on " +
+                        "your phone: no signal needed, nothing is sent anywhere, and it " +
+                        "keeps going with the screen off. You only need this once."
             },
             color = cs.onBackground.copy(alpha = .68f), fontSize = 13.5.sp, lineHeight = 20.sp,
         )
@@ -366,7 +392,7 @@ private fun CaptionsOffer(onSkip: () -> Unit, onReady: () -> Unit) {
                             .padding(horizontal = 16.dp, vertical = 11.dp),
                     ) {
                         Text(
-                            "Just record",
+                            "Not now",
                             color = cs.onBackground.copy(alpha = .6f),
                             fontSize = 13.5.sp, fontWeight = FontWeight.Medium,
                         )
@@ -380,6 +406,9 @@ private fun CaptionsOffer(onSkip: () -> Unit, onReady: () -> Unit) {
 
 @Composable
 private fun ReadyView(
+    unfinished: com.prayerkey.manna.ui.church.UnfinishedSermon?,
+    onKeepUnfinished: (com.prayerkey.manna.ui.church.UnfinishedSermon) -> Unit,
+    onDropUnfinished: (com.prayerkey.manna.ui.church.UnfinishedSermon) -> Unit,
     notes: List<SermonNote>,
     language: String,
     onLanguage: () -> Unit,
@@ -416,6 +445,36 @@ private fun ReadyView(
                     color = cs.onBackground.copy(alpha = .55f),
                     fontSize = 12.5.sp, fontWeight = FontWeight.Medium,
                 )
+            }
+        }
+
+        unfinished?.let { u ->
+            Column(
+                Modifier.fillMaxWidth().padding(top = 16.dp).clip(Corners.card)
+                    .background(cs.primary.copy(alpha = .14f))
+                    .border(1.dp, cs.primary.copy(alpha = .35f), Corners.card)
+                    .padding(18.dp),
+            ) {
+                Text("A sermon wasn't finished", color = cs.onBackground, fontFamily = DisplaySerif, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+                Text(
+                    buildString {
+                        append("PrayerKey stopped while it was listening. ")
+                        append(if (u.transcript.isNotBlank()) "${u.minutes} min of notes" else "The recording")
+                        append(if (u.transcript.isNotBlank() && u.audioPath.isNotBlank()) " and the recording were kept." else " was kept.")
+                    },
+                    color = cs.onBackground.copy(alpha = .7f), fontSize = 13.5.sp, lineHeight = 19.sp,
+                    modifier = Modifier.padding(top = 6.dp),
+                )
+                Row(Modifier.padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        Modifier.clip(Corners.pill).background(cs.primary).clickable { onKeepUnfinished(u) }
+                            .padding(horizontal = 18.dp, vertical = 10.dp),
+                    ) { Text("Save to my notes", color = cs.onPrimary, fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold) }
+                    Spacer(Modifier.width(8.dp))
+                    Box(
+                        Modifier.clip(Corners.pill).clickable { onDropUnfinished(u) }.padding(horizontal = 14.dp, vertical = 10.dp),
+                    ) { Text("Discard", color = cs.onBackground.copy(alpha = .6f), fontSize = 13.5.sp, fontWeight = FontWeight.Medium) }
+                }
             }
         }
 

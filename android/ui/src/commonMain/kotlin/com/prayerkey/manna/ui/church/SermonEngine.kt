@@ -38,7 +38,24 @@ interface SermonEngine {
 
     /** Re-transcribes the recording at [audioPath]; [onProgress] is how far through it is, 0 to 1. */
     suspend fun refine(context: PlatformContext, audioPath: String, onProgress: (Float) -> Unit): Result<String>
+
+    /** True when live captions for [language] run on the phone itself (and so record the whole service). */
+    fun capturesOffline(context: PlatformContext, language: String): Boolean = true
+
+    /** Sermons cut off by a crash or a dead battery, offered back when Church opens. */
+    fun unfinished(context: PlatformContext): List<UnfinishedSermon> = emptyList()
+    /** Marks an unfinished sermon handled, kept or not. */
+    fun settle(context: PlatformContext, startedAt: Long) = Unit
 }
+
+/** What survived of a sermon the app was recording when it stopped. */
+data class UnfinishedSermon(
+    val startedAt: Long,
+    val transcript: String,
+    val references: List<String>,
+    val audioPath: String,
+    val minutes: Int,
+)
 
 data class Caught(val reference: String, val atMillis: Long)
 

@@ -98,7 +98,10 @@ object SermonRefiner {
         check(sampleRate == RATE && channels == 1) {
             "expected 16 kHz mono, found $sampleRate Hz with $channels channel(s)"
         }
-        val durationUs = format.getLong(MediaFormat.KEY_DURATION).coerceAtLeast(1L)
+        /* A raw AAC recording carries no duration; at 64 kbps its length
+           follows from its size, which is all the progress bar needs. */
+        val durationUs = (if (format.containsKey(MediaFormat.KEY_DURATION)) format.getLong(MediaFormat.KEY_DURATION)
+            else audio.length() * 8_000_000L / 64_000L).coerceAtLeast(1L)
 
         val codec = MediaCodec.createDecoderByType(format.getString(MediaFormat.KEY_MIME)!!)
         codec.configure(format, null, null, 0)

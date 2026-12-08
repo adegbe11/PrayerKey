@@ -85,11 +85,22 @@ class SermonService : Service() {
         _partial.value = ""
         _listening.value = true
 
-        /* Restore the continuous Android recognizer as the primary live path.
-           This is the path that previously made Church behave like Live
-           Transcribe: partial words arrive immediately and each completed
-           utterance is appended. Vosk remains the offline fallback for phones
-           without a system speech service. */
+        /* Which ear listens.
+
+           The phone's own offline model, whenever it can: it records the whole
+           service while it writes, so nothing falls between sentences, the
+           screen can be off in a pocket, there is no signal needed, nothing
+           leaves the phone, and the recording can be read again later. It is
+           English only, and needs its one-time download.
+
+           Otherwise the phone's speech service (Google's on most phones), which
+           covers every other language. It stops and restarts at each sentence
+           and usually works online, so it is the fallback, not the default. */
+        val language = _language.value
+        val english = language.isBlank() || language.lowercase().startsWith("en")
+        val offline = english && SpeechModel.isInstalled(this, SpeechModel.Kind.Speech)
+        if (offline) { startCapture(); return }
+
         val systemRecognizer = SermonRecognizer(
             context = this,
             language = _language.value,
@@ -104,6 +115,8 @@ class SermonService : Service() {
                 _chunks.value = _chunks.value + segment.text
                 _partial.value = ""
                 harvestReferences(segment.text)
+                // written down as it goes, so a crash keeps what was heard
+                SermonSessionStore.save(SermonSessionStore.fileFor(this, _startedAt.value), "", _startedAt.value, "recording", _segments.value)
             },
             onPartial = { _partial.value = it },
             onStatus = { _status.value = it },
@@ -111,7 +124,13 @@ class SermonService : Service() {
         if (systemRecognizer.available) {
             recognizer = systemRecognizer.also { it.start() }
         } else {
+            // no speech service at all: record, so the sermon can be read later
             systemRecognizer.destroy()
+            startCapture()
+        }
+    }
+
+    private fun startCapture() {
             capture = SermonCaptureEngine(
                 context = this,
                 onSegment = { segment ->
@@ -128,7 +147,6 @@ class SermonService : Service() {
                set only in stop() every note was saved without its recording
                and "Improve this transcript" had nothing to work from. */
             capture?.let { c -> runCatching { _audioPath.value = c.audioFile.absolutePath } }
-        }
     }
 
     /**
@@ -148,6 +166,7 @@ class SermonService : Service() {
     }
 
     private fun stopListening() {
+        if (recognizer != null) SermonSessionStore.complete(this, _startedAt.value)
         recognizer?.destroy()
         recognizer = null
         capture?.stop(_startedAt.value)
@@ -260,8 +279,15 @@ class SermonService : Service() {
         }
 
         fun stop(context: Context) {
+            // marked done now: the note is being saved this moment, so it must
+            // never come back as "unfinished" if the service dies before it stops
+            _startedAt.value.takeIf { it > 0 }?.let { SermonSessionStore.complete(context, it) }
             context.startService(Intent(context, SermonService::class.java).setAction(ACTION_STOP))
         }
+
+        /** Sermons the app was still recording when it was stopped, newest first. */
+        fun unfinished(context: Context): List<SermonSessionStore.Unfinished> =
+            if (_listening.value) emptyList() else SermonSessionStore.unfinished(context)
 
         /** Clears the finished session once its note has been saved. */
         fun reset() {

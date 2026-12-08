@@ -20,9 +20,12 @@ class SermonCaptureEngine(
     private val running = AtomicBoolean(false)
     private var audioRecord: AudioRecord? = null
     private var codec: MediaCodec? = null
-    private var muxer: MediaMuxer? = null
-    private var track = -1
-    private var muxerStarted = false
+    /* The recording is written as a raw AAC stream (ADTS), one framed packet
+       at a time, rather than through MediaMuxer into an MP4. An MP4 is only
+       playable once stop() writes its index at the end, so a phone that died
+       mid-sermon left an hour of audio nobody could open. Every ADTS frame
+       stands on its own: whatever reached the disk plays. */
+    private var out: java.io.FileOutputStream? = null
     private var capture: Thread? = null
     private var samples = 0L
     private var segmentStart = 0L
@@ -38,7 +41,7 @@ class SermonCaptureEngine(
     fun start(startedAt: Long) {
         if (!running.compareAndSet(false, true)) return
         val dir = SermonSessionStore.directory(app)
-        audioFile = File(dir, "sermon_${startedAt}.m4a")
+        audioFile = File(dir, "sermon_${startedAt}.aac")
         prepareEncoder()
         val min = AudioRecord.getMinBufferSize(RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
         audioRecord = AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, maxOf(min, 32_000))
@@ -77,8 +80,8 @@ class SermonCaptureEngine(
         runCatching { audioRecord?.release() }; audioRecord = null
         drainEncoder(endOfStream = true)
         runCatching { codec?.stop() }; runCatching { codec?.release() }; codec = null
-        if (muxerStarted) runCatching { muxer?.stop() }
-        runCatching { muxer?.release() }; muxer = null
+        runCatching { out?.flush(); out?.fd?.sync() }
+        runCatching { out?.close() }; out = null
         /* Whatever was still being spoken when End was pressed. Without this
            the last sentence of every sermon was lost. */
         speech?.finish()?.let { tail ->
@@ -108,6 +111,8 @@ class SermonCaptureEngine(
                 }
             }
             samples += count / 2
+            // every ~10 s, push what's written to the disk itself
+            if (samples % (RATE * 10) < count / 2) runCatching { out?.flush(); out?.fd?.sync() }
         }
     }
 
@@ -131,7 +136,7 @@ class SermonCaptureEngine(
                 setInteger(MediaFormat.KEY_BIT_RATE, 64_000); setInteger(MediaFormat.KEY_MAX_INPUT_SIZE, 16_384)
             }, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE); start()
         }
-        muxer = MediaMuxer(audioFile.absolutePath, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
+        out = java.io.FileOutputStream(audioFile)
     }
 
     private fun feedEncoder(bytes: ByteArray, count: Int) {
@@ -154,15 +159,34 @@ class SermonCaptureEngine(
         while (true) {
             val index = codec?.dequeueOutputBuffer(info, if (endOfStream) 10_000 else 0) ?: break
             when {
-                index == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED -> if (!muxerStarted) { track = muxer!!.addTrack(codec!!.outputFormat); muxer!!.start(); muxerStarted = true }
+                index == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED -> Unit
                 index >= 0 -> {
-                    if (info.size > 0 && muxerStarted) codec!!.getOutputBuffer(index)?.let { it.position(info.offset); it.limit(info.offset + info.size); muxer!!.writeSampleData(track, it, info) }
+                    val config = info.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG != 0
+                    if (info.size > 0 && !config) codec!!.getOutputBuffer(index)?.let { buffer ->
+                        val frame = ByteArray(info.size)
+                        buffer.position(info.offset); buffer.get(frame, 0, info.size)
+                        runCatching { out?.write(adtsHeader(info.size)); out?.write(frame) }
+                    }
                     codec!!.releaseOutputBuffer(index, false)
                     if (info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0) break
                 }
                 else -> break
             }
         }
+    }
+
+    /** Seven bytes before each AAC frame: AAC-LC, 16 kHz (index 8), mono. */
+    private fun adtsHeader(payload: Int): ByteArray {
+        val length = payload + 7
+        val profile = 2; val rateIndex = 8; val channels = 1
+        return byteArrayOf(
+            0xFF.toByte(), 0xF1.toByte(),
+            (((profile - 1) shl 6) or (rateIndex shl 2) or (channels shr 2)).toByte(),
+            (((channels and 3) shl 6) or (length shr 11)).toByte(),
+            ((length and 0x7FF) shr 3).toByte(),
+            (((length and 7) shl 5) or 0x1F).toByte(),
+            0xFC.toByte(),
+        )
     }
 
     companion object { private const val RATE = 16_000 }
