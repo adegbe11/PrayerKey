@@ -111,7 +111,7 @@ fun PrayHub(
                 Text(
                     when {
                         waiting.isEmpty() && answered > 0 -> "$answered answered"
-                        waiting.isEmpty() -> "Carry someone by name"
+                        waiting.isEmpty() -> "Pray for someone"
                         due == 0 -> "Everyone prayed for today"
                         due == 1 -> "1 waiting today"
                         else -> "$due waiting today"
