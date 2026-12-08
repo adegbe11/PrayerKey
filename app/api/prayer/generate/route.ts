@@ -23,16 +23,15 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Prayer request is required" }, { status: 400 });
     }
 
-    // Fold moods into the input so the keyword engine can score them.
-    const moodText = moods.length ? ` I am feeling ${moods.join(" and ").toLowerCase()}.` : "";
-    const result   = composePrayer(userInput.trim() + moodText);
+    // Moods are scored, but never quoted back: the prayer repeats only what was typed.
+    const result = composePrayer(userInput.trim(), moods);
 
     return NextResponse.json({
       id:            crypto.randomUUID(),
-      title:         `A Prayer for ${result.topics.join(" & ")}`,
+      title:         result.title,
       prayer:        result.prayer + "\n\nAmen.",
       verses:        result.verses,
-      encouragement: "Composed from scripture-based prayer patterns. Pray it aloud and make it your own.",
+      encouragement: "",
       createdAt:     new Date(),
     });
   } catch (err) {

@@ -74,10 +74,9 @@ export default function PrayPage() {
     window.speechSynthesis?.cancel();
     setSpeaking(false);
     // composed on the device from prayer patterns built on Scripture; nothing leaves the page
-    const moodText = moods.length ? ` I am feeling ${moods.join(" and ").toLowerCase()}.` : "";
-    const result = composePrayer(words + moodText);
+    const result = composePrayer(words, moods);
     const next: Prayer = {
-      title: `A prayer for ${listOf(result.topics.map((t) => t.toLowerCase()))}`,
+      title: result.title,
       prayer: result.prayer + "\n\nAmen.",
       encouragement: "",
       verses: result.verses,
