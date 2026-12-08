@@ -75,6 +75,11 @@ class SermonService : Service() {
             .apply { runCatching { acquire(4 * 60 * 60 * 1000L) } }   // hard ceiling, never leaks
 
         _startedAt.value = System.currentTimeMillis()
+        /* A fresh sermon starts from nothing. Segments were never cleared
+           here, so a note left without Save or Discard carried its whole
+           transcript into the next Sunday's. */
+        _segments.value = emptyList()
+        _audioPath.value = ""
         _chunks.value = emptyList()
         _references.value = emptyList()
         _partial.value = ""
@@ -118,6 +123,11 @@ class SermonService : Service() {
                 onPartial = { _partial.value = it },
                 onStatus = { _status.value = it },
             ).also { it.start(_startedAt.value) }
+            /* Known from the first second, not only after stop. Church reads
+               it as End is pressed, before the stop has been delivered, so
+               set only in stop() every note was saved without its recording
+               and "Improve this transcript" had nothing to work from. */
+            capture?.let { c -> runCatching { _audioPath.value = c.audioFile.absolutePath } }
         }
     }
 
@@ -225,7 +235,17 @@ class SermonService : Service() {
         fun setLanguage(tag: String) { _language.value = tag }
 
         /** Chunks joined with a separator the arranger treats as a full stop. */
-        fun transcript(context: Context): String = SermonCleanup.clean(context, _segments.value)
+        fun transcript(context: Context): String {
+            /* The sentence still being spoken when End is pressed has not
+               become a segment yet; without it every note lost its last line. */
+            val tail = _partial.value.trim()
+            val all = if (tail.isEmpty()) _segments.value else _segments.value + SermonSegment(
+                startMs = _segments.value.lastOrNull()?.endMs ?: 0L,
+                endMs = (System.currentTimeMillis() - _startedAt.value).coerceAtLeast(0L),
+                text = tail,
+            )
+            return SermonCleanup.clean(context, all)
+        }
 
         fun elapsedMinutes(): Int {
             val started = _startedAt.value

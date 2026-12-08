@@ -104,6 +104,8 @@ fun ChurchScreen(
     var pickLanguage by remember { mutableStateOf(false) }
 
     BackHandler(enabled = stage == Stage.Note) {
+        // the note is already saved; leaving must clear the session like Save does
+        Sermons.engine.reset()
         arranged = null
         stage = Stage.Ready
     }
