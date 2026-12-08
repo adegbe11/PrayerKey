@@ -127,7 +127,7 @@ private fun moodLabel(raw: String): String = MOODS.firstOrNull { it.key == raw }
 }
 
 private enum class JournalTab { Journey, Practices, Saved, Answered }
-private enum class JourneyView(val label: String) { Entries("List"), Calendar("Calendar"), Media("Media"), Memories("Memories") }
+private enum class JourneyView(val label: String) { Entries("List"), Calendar("Calendar"), Media("Media"), Map("Map"), Memories("Memories") }
 
 @Composable
 fun JournalScreen(
@@ -331,18 +331,21 @@ fun JournalScreen(
         }
     }
 
+    val shared = com.prayerkey.manna.ui.platform.Journals.incoming.value
+    LaunchedEffect(shared) { if (shared != null) { chosen = null; seeded = null; writing = true } }
     if (writing) com.prayerkey.manna.ui.journal.WriteSheet(
+        initialMedia = shared?.media.orEmpty(),
         prompt = chosen,
         todayCard = todayCard,
         openWith = quickStart,
         initialTitle = seeded?.title.orEmpty(),
-        initialBody = seeded?.let { com.prayerkey.manna.data.starterFor(it) }.orEmpty(),
+        initialBody = shared?.text ?: seeded?.let { com.prayerkey.manna.data.starterFor(it) }.orEmpty(),
         initialJournal = seeded?.journal ?: "My Journey",
         initialIsPrayer = seeded?.prayer == true,
         onTemplates = { quickStart = null; browsingTemplates = true },
         onPrompts = { quickStart = null; promptLibraryOpen = true },
-        onDismiss = { writing = false; chosen = null; quickStart = null; seeded = null },
-        onSubmit = { result -> onAdd2(result); writing = false; chosen = null; quickStart = null; seeded = null },
+        onDismiss = { writing = false; chosen = null; quickStart = null; seeded = null; com.prayerkey.manna.ui.platform.Journals.incoming.value = null },
+        onSubmit = { result -> onAdd2(result); writing = false; chosen = null; quickStart = null; seeded = null; com.prayerkey.manna.ui.platform.Journals.incoming.value = null },
     )
 
     if (browsingTemplates) {
@@ -577,7 +580,7 @@ private fun JournalTimeline(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             // Day One's tabs: plain words, the chosen one underlined
-            Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+            Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(18.dp)) {
                 JourneyView.entries.forEach { option ->
                     val on = view == option
                     Column(
@@ -640,6 +643,7 @@ private fun JournalTimeline(
         }
         JourneyView.Calendar -> JournalCalendar(entries, concealPreviews, onEdit)
         JourneyView.Media -> JournalMedia(entries, onEdit)
+        JourneyView.Map -> com.prayerkey.manna.ui.journal.JournalMap(entries, onEdit)
         JourneyView.Memories -> JournalMemories(entries, memory, insight, concealPreviews, onEdit, onAnswer)
         }
     }
@@ -976,6 +980,7 @@ private fun EntryCard(entry: JournalEntry, conceal: Boolean = false, onAnswer: (
                         buildList {
                             add(shortTime(entry.createdAt))
                             if (entry.isPrayer) add(if (answered) "Answered" else "Prayer")
+                            entry.media.count(com.prayerkey.manna.ui.platform.Journals::isVoiceNote).takeIf { it > 0 }?.let { add(if (it == 1) "Voice note" else "$it voice notes") }
                             if (entry.location.isNotBlank()) add(entry.location)
                             if (entry.favorite) add("★")
                         }.joinToString(" · "),
@@ -984,10 +989,11 @@ private fun EntryCard(entry: JournalEntry, conceal: Boolean = false, onAnswer: (
                     )
                 }
                 // the first photo, small, the way Day One shows a page with a picture
-                if (entry.media.isNotEmpty() && !conceal) {
-                    var thumb by remember(entry.media.first()) { mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null) }
-                    LaunchedEffect(entry.media.first()) {
-                        thumb = runCatching { com.prayerkey.manna.ui.platform.loadThumbnail(context, entry.media.first(), 240) }.getOrNull()
+                val picture = remember(entry.media) { entry.media.firstOrNull { !com.prayerkey.manna.ui.platform.Journals.isVoiceNote(it) } }
+                if (picture != null && !conceal) {
+                    var thumb by remember(picture) { mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null) }
+                    LaunchedEffect(picture) {
+                        thumb = runCatching { com.prayerkey.manna.ui.platform.loadThumbnail(context, picture, 240) }.getOrNull()
                     }
                     thumb?.let {
                         androidx.compose.foundation.Image(
@@ -1225,6 +1231,7 @@ internal val HOME_QUESTIONS = listOf(
  */
 @Composable
 private fun AttachmentView(value: String) {
+    if (com.prayerkey.manna.ui.platform.Journals.isVoiceNote(value)) { com.prayerkey.manna.ui.journal.VoiceNoteCard(value); return }
     val context = platformContext()
     val type = remember(value) { mimeTypeOf(context, value) }
     val visual = type.startsWith("image/") || type.startsWith("video/")
@@ -1290,8 +1297,10 @@ private fun AttachmentView(value: String) {
 @Composable
 private fun JournalMedia(entries: List<JournalEntry>, onOpen: (JournalEntry) -> Unit) {
     val context = platformContext()
-    val shots = remember(entries) {
-        entries.sortedByDescending { it.createdAt }.flatMap { e -> e.media.map { e to it } }
+    val shots = remember(entries, context) {
+        entries.sortedByDescending { it.createdAt }.flatMap { e ->
+            e.media.filter { a -> !com.prayerkey.manna.ui.platform.Journals.isVoiceNote(a) && mimeTypeOf(context, a).let { t -> t.isEmpty() || t.startsWith("image/") || t.startsWith("video/") } }.map { e to it }
+        }
     }
     if (shots.isEmpty()) {
         Text(

@@ -52,6 +52,8 @@ kotlin {
             implementation("androidx.activity:activity-compose:1.10.1")
             implementation("androidx.core:core-ktx:1.16.0")
             implementation("com.google.android.play:review-ktx:2.0.2")
+            // reads the words in a photo, on the phone; the model comes from Play services
+            implementation("com.google.android.gms:play-services-mlkit-text-recognition:19.0.1")
         }
     }
 }

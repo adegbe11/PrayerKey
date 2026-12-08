@@ -60,10 +60,12 @@ class MainActivity : ComponentActivity() {
         com.prayerkey.manna.ui.platform.Reminders.scheduler = com.prayerkey.manna.reminder.AndroidReminders
         com.prayerkey.manna.ui.share.Share.cards = com.prayerkey.manna.share.AndroidShareCards
         com.prayerkey.manna.ui.church.Sermons.engine = com.prayerkey.manna.ui.church.AndroidSermonEngine
+        com.prayerkey.manna.ui.platform.Journals.tools = com.prayerkey.manna.ui.platform.AndroidJournalTools
         // the home-screen widgets redraw the moment the walk or today's verse changes
         com.prayerkey.manna.data.Today.onChange = { com.prayerkey.manna.widget.PrayerKeyWidget.refresh(it) }
         super.onCreate(savedInstanceState)
         notificationRoute = intent?.getStringExtra("prayerkey_destination")
+        intent?.let(::takeShared)
         /*
          * Edge to edge, deliberately.
          *
@@ -147,5 +149,26 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         notificationRoute = intent.getStringExtra("prayerkey_destination")
+        takeShared(intent)
+    }
+
+    /** Words or pictures shared from another app become a new journal page. */
+    private fun takeShared(intent: Intent) {
+        if (intent.action != Intent.ACTION_SEND && intent.action != Intent.ACTION_SEND_MULTIPLE) return
+        val text = listOfNotNull(
+            intent.getStringExtra(Intent.EXTRA_SUBJECT),
+            intent.getStringExtra(Intent.EXTRA_TEXT),
+        ).filter { it.isNotBlank() }.distinct().joinToString("\n")
+        @Suppress("DEPRECATION")
+        val uris: List<android.net.Uri> = when (intent.action) {
+            Intent.ACTION_SEND_MULTIPLE -> intent.getParcelableArrayListExtra<android.net.Uri>(Intent.EXTRA_STREAM).orEmpty()
+            else -> listOfNotNull(intent.getParcelableExtra<android.net.Uri>(Intent.EXTRA_STREAM))
+        }
+        // copied now: the other app's permission to read them ends with its task
+        val media = uris.take(10).mapNotNull { com.prayerkey.manna.ui.platform.AndroidJournalTools.keepCopy(this, it) }
+        if (text.isBlank() && media.isEmpty()) return
+        com.prayerkey.manna.ui.platform.Journals.incoming.value = com.prayerkey.manna.ui.platform.SharedIn(text, media)
+        notificationRoute = "journal"
+        intent.action = null
     }
 }

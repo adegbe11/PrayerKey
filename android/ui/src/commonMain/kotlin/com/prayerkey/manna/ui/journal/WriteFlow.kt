@@ -8,6 +8,12 @@ import com.prayerkey.manna.ui.platform.loadThumbnail
 import com.prayerkey.manna.ui.platform.pickDate
 import com.prayerkey.manna.ui.platform.rememberDictation
 import com.prayerkey.manna.ui.platform.rememberMediaPicker
+import kotlinx.coroutines.launch
+import androidx.compose.material.icons.outlined.PhotoCamera
+import androidx.compose.material.icons.outlined.GraphicEq
+import androidx.compose.material.icons.outlined.Gesture
+import androidx.compose.material.icons.outlined.DocumentScanner
+import androidx.compose.material.icons.outlined.MyLocation
 import com.prayerkey.manna.ui.platform.fullScreenDialog
 import com.prayerkey.manna.platform.withDayOfMonth
 import com.prayerkey.manna.platform.pad2
@@ -224,6 +230,48 @@ fun WriteSheet(
 
     val voiceInput = rememberDictation("Speak what is on your heart") { spoken ->
         body = if (body.isBlank()) spoken else "$body\n$spoken"
+    }
+
+    /* The studio: a voice note kept as it was said, a page to draw on, the
+       words read out of a photo, and the place, filled in for you. */
+    val tools = com.prayerkey.manna.ui.platform.Journals.tools
+    var recording by remember { mutableStateOf(false) }
+    var sketching by remember { mutableStateOf(false) }
+    var scanAsk by remember { mutableStateOf(false) }
+    var scanning by remember { mutableStateOf(false) }
+    var locating by remember { mutableStateOf(false) }
+    val studioScope = androidx.compose.runtime.rememberCoroutineScope()
+    fun readInto(address: String?) {
+        if (address == null) return
+        scanning = true
+        studioScope.launch {
+            val words = tools.readText(context, address)
+            scanning = false
+            if (words.isNullOrBlank()) com.prayerkey.manna.ui.platform.showToast(context, "No words found in that photo")
+            else {
+                body = if (body.isBlank()) words else "$body\n\n$words"
+                com.prayerkey.manna.ui.platform.showToast(context, "Text added to your page")
+            }
+        }
+    }
+    val camera = tools.rememberCamera { shot -> shot?.let { media = (media + it).distinct().take(30) } }
+    val scanCamera = tools.rememberCamera { shot -> readInto(shot) }
+    val scanPicker = rememberMediaPicker { picked -> readInto(picked.firstOrNull()) }
+    fun findPlace() {
+        locating = true
+        studioScope.launch {
+            val found = tools.here(context)
+            locating = false
+            if (found != null) location = found.first
+            else com.prayerkey.manna.ui.platform.showToast(context, "Couldn't find where you are just now")
+        }
+    }
+    val placeAsk = tools.rememberLocationAsk { ok -> if (ok) findPlace() }
+    // like Day One, a new page notes where it was written, once you've allowed it
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        if (!editing && location.isBlank() && tools.available && placeAsk.granted()) {
+            tools.here(context)?.let { if (location.isBlank()) location = it.first }
+        }
     }
 
     val heavy = mood in HEAVY
@@ -473,16 +521,19 @@ fun WriteSheet(
                     }
                 }
 
-                if (media.isNotEmpty()) {
+                media.filter(com.prayerkey.manna.ui.platform.Journals::isVoiceNote).forEach { note ->
+                    key("voice-$note") {
+                        VoiceNoteCard(note, Modifier.padding(top = 10.dp)) { media = media - note }
+                    }
+                }
+                if (media.any { !com.prayerkey.manna.ui.platform.Journals.isVoiceNote(it) }) {
                     Row(
                         Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(top = 10.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        media.forEachIndexed { index, value ->
+                        media.filterNot(com.prayerkey.manna.ui.platform.Journals::isVoiceNote).forEach { value ->
                             key(value) {
-                                EditorAttachment(value, panel, line, accent) {
-                                    media = media.filterIndexed { i, _ -> i != index }
-                                }
+                                EditorAttachment(value, panel, line, accent) { media = media - value }
                             }
                         }
                     }
@@ -500,7 +551,14 @@ fun WriteSheet(
                         OutlinedTextField(gratitude, { gratitude = it }, label = { Text("Grateful for") }, singleLine = true, modifier = Modifier.fillMaxWidth().padding(top = 10.dp), shape = Corners.control)
                         OutlinedTextField(tags, { tags = it }, label = { Text("Tags") }, placeholder = { Text("faith, family, healing") }, singleLine = true, modifier = Modifier.fillMaxWidth().padding(top = 8.dp), shape = Corners.control)
                         Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            OutlinedTextField(location, { location = it }, label = { Text("Place") }, leadingIcon = { Icon(Icons.Outlined.Place, null) }, singleLine = true, modifier = Modifier.weight(1f), shape = Corners.control)
+                            OutlinedTextField(
+                                location, { location = it }, label = { Text("Place") }, leadingIcon = { Icon(Icons.Outlined.Place, null) },
+                                trailingIcon = if (tools.available) { {
+                                    if (locating) androidx.compose.material3.CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = accent)
+                                    else IconButton(onClick = { placeAsk.request() }) { Icon(Icons.Outlined.MyLocation, "Use where I am", tint = accent) }
+                                } } else null,
+                                singleLine = true, modifier = Modifier.weight(1.2f), shape = Corners.control,
+                            )
                             OutlinedTextField(weather, { weather = it }, label = { Text("Weather") }, leadingIcon = { Icon(Icons.Outlined.WbSunny, null) }, singleLine = true, modifier = Modifier.weight(1f), shape = Corners.control)
                         }
 
@@ -571,7 +629,16 @@ fun WriteSheet(
                     ToolGlyph(Icons.Outlined.Image, "Add photo", muted) {
                         mediaPicker.launch(MediaKind.Photos)
                     }
+                    if (tools.available) {
+                        ToolGlyph(Icons.Outlined.PhotoCamera, "Take a photo", muted) { camera.launch() }
+                        ToolGlyph(Icons.Outlined.GraphicEq, "Record a voice note", muted) { recording = true }
+                    }
                     ToolGlyph(Icons.Outlined.Mic, "Dictate", muted) { voiceDisclosure = true }
+                    if (tools.available) {
+                        ToolGlyph(Icons.Outlined.Gesture, "Draw", muted) { sketching = true }
+                        ToolGlyph(Icons.Outlined.DocumentScanner, "Scan text from a photo", if (scanning) accent else muted) { scanAsk = true }
+                        ToolGlyph(Icons.Outlined.MyLocation, if (location.isBlank()) "Add where you are" else location, if (location.isNotBlank()) accent else muted) { placeAsk.request() }
+                    }
                     if (onTemplates != null) ToolGlyph(Icons.Outlined.EditNote, "Templates", muted, onTemplates)
                     if (onPrompts != null) ToolGlyph(Icons.Outlined.Lightbulb, "Prompts", muted, onPrompts)
                     ToolGlyph(Icons.Outlined.MenuBook, "Attach today's verse", if (attachToday) accent else muted) {
@@ -609,6 +676,22 @@ fun WriteSheet(
             voiceInput.launch()
         }) { Text("Start dictation") } },
         dismissButton = { TextButton(onClick = { voiceDisclosure = false }) { Text("Cancel") } },
+    )
+    if (recording) VoiceRecorderSheet(
+        onKeep = { note -> media = (media + note).distinct(); recording = false },
+        onClose = { recording = false },
+    )
+    if (sketching) SketchPad(
+        onKeep = { drawing -> media = (media + drawing).distinct(); sketching = false },
+        onClose = { sketching = false },
+    )
+    if (scanAsk) AlertDialog(
+        onDismissRequest = { scanAsk = false },
+        icon = { Icon(Icons.Outlined.DocumentScanner, null, tint = accent) },
+        title = { Text("Scan text") },
+        text = { Text("Photograph a page of notes, a letter or a bulletin and its words are typed onto your page. It's read on your phone.") },
+        confirmButton = { TextButton(onClick = { scanAsk = false; scanCamera.launch() }) { Text("Take a photo") } },
+        dismissButton = { TextButton(onClick = { scanAsk = false; scanPicker.launch(MediaKind.Photos) }) { Text("Choose a photo") } },
     )
     if (confirmDelete) AlertDialog(
         onDismissRequest = { confirmDelete = false },
