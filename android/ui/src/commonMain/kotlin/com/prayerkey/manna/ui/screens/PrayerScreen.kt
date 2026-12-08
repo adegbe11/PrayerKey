@@ -18,7 +18,9 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -137,41 +139,22 @@ fun PrayerScreen(
                 // titled like every other tab - Church, Journal - not with the app's name
                 Text("Pray", Modifier.weight(1f), color = PrayInk, fontFamily = DisplaySerif, fontSize = 32.sp, fontWeight = FontWeight.Bold)
             }
-            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 120.dp)) {
+            // a new prayer, or a fresh start, always opens at the top
+            val pageScroll = rememberScrollState()
+            LaunchedEffect(generated?.id) { pageScroll.scrollTo(0) }
+            Column(Modifier.weight(1f).verticalScroll(pageScroll).padding(horizontal = 20.dp).padding(bottom = 120.dp)) {
                 if (generated == null) {
-                    Text("What's on your heart?", Modifier.padding(top = 31.dp), color = PrayInk, fontFamily = DisplaySerif, fontWeight = FontWeight.Bold, fontSize = 32.sp, lineHeight = 38.sp)
-                    /* The heading asks the question and the field says where
-                       to put the answer. A paragraph between them explaining
-                       that the app will turn it into a prayer is the app
-                       talking about itself on a screen meant for talking to
-                       God. */
-                    Spacer(Modifier.height(22.dp))
-                    PrayerComposer(request, loading, { request = it }) {
+                    // one painted card holds the question, the words and the quick starts
+                    PrayerComposer(
+                        request, loading, { request = it },
+                        onPick = { request = it },
+                    ) {
                         if (request.isNotBlank() && !loading) scope.launch {
                             loading = true; error = null
                             runCatching { PrayerKeyApi.generatePrayerReliable(request, emptyList()) }
                                 .onSuccess { generated = it }
                                 .onFailure { error = it.message ?: "Prayer could not be prepared. Please try again." }
                             loading = false
-                        }
-                    }
-                    // the four chips say what they are; a label over them, and a
-                    // line about privacy, were the page talking about itself
-                    Row(
-                        Modifier.fillMaxWidth().padding(top = 22.dp).horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(9.dp),
-                    ) {
-                        listOf("My family", "Healing", "A decision", "Peace today").forEach { prompt ->
-                            Surface(
-                                onClick = { request = "Please help me pray for ${prompt.lowercase()}." },
-                                shape = RoundedCornerShape(99.dp), color = PrayPanel,
-                                border = BorderStroke(1.dp, PrayLine),
-                            ) {
-                                Text(
-                                    prompt, Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
-                                    color = PrayInk, fontSize = 12.sp, fontWeight = FontWeight.Medium,
-                                )
-                            }
                         }
                     }
                     error?.let { Text(it, Modifier.padding(top = 12.dp), color = Color(0xFFFF9B9B), fontSize = 12.sp) }
@@ -222,19 +205,90 @@ fun PrayerScreen(
     Icon(icon, description, Modifier.padding(11.dp).size(21.dp), tint = PrayInk)
 }
 
-@Composable private fun PrayerComposer(value: String, loading: Boolean, onChange: (String) -> Unit, onSend: () -> Unit) {
+private val QuickStarts = listOf(
+    "My family" to "Please help me pray for my family.",
+    "Healing" to "Please help me pray for healing.",
+    "A decision" to "I need wisdom for a decision.",
+    "Peace today" to "Please help me pray for peace today.",
+    "Work" to "Please help me pray for my work.",
+    "Thank You" to "Thank You, Lord, for everything You have done.",
+)
+
+private fun sceneForNow(): com.prayerkey.manna.ui.worlds.VerseWorld = when (com.prayerkey.manna.platform.now().hour) {
+    in 5..10 -> com.prayerkey.manna.ui.worlds.VerseWorld.DAWN
+    in 11..16 -> com.prayerkey.manna.ui.worlds.VerseWorld.HEIGHTS
+    in 17..19 -> com.prayerkey.manna.ui.worlds.VerseWorld.RIVER
+    else -> com.prayerkey.manna.ui.worlds.VerseWorld.STARFIELD
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable private fun PrayerComposer(value: String, loading: Boolean, onChange: (String) -> Unit, onPick: (String) -> Unit, onSend: () -> Unit) {
     // speak the prayer instead of typing it; the words land in the box
     val voice = com.prayerkey.manna.ui.platform.rememberDictation("Tell God what is on your heart") { spoken ->
         onChange(if (value.isBlank()) spoken else "$value $spoken")
     }
-    Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(28.dp), color = PrayPanel, border = BorderStroke(1.dp, PrayLine), shadowElevation = 4.dp) {
-        Column(Modifier.padding(18.dp)) {
-            androidx.compose.foundation.text.BasicTextField(value, onChange, Modifier.fillMaxWidth().heightIn(min = 88.dp), textStyle = androidx.compose.ui.text.TextStyle(color = PrayInk, fontFamily = UtilitySans, fontSize = 18.sp, lineHeight = 27.sp), decorationBox = { inner -> Box { if (value.isBlank()) Text("Tell God what is on your heart…", color = PrayMuted, fontSize = 18.sp); inner() } })
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Outlined.MicNone, "Speak your prayer", Modifier.clip(CircleShape).clickable { voice.launch() }.padding(6.dp), tint = PrayViolet)
-                Spacer(Modifier.weight(1f))
-                Surface(onClick = onSend, enabled = value.isNotBlank() && !loading, shape = CircleShape, color = if (value.isNotBlank()) PrayViolet else Color(0xFFE8E3ED)) {
-                    if (loading) CircularProgressIndicator(Modifier.padding(12.dp).size(21.dp), color = Color.White, strokeWidth = 2.dp) else Icon(Icons.Outlined.ArrowUpward, "Pray with me", Modifier.padding(12.dp), tint = Color.White)
+    val shape = RoundedCornerShape(30.dp)
+    val world = remember { sceneForNow() }
+    Box(
+        Modifier.fillMaxWidth().padding(top = 6.dp)
+            .shadow(14.dp, shape, ambientColor = PrayViolet.copy(.35f), spotColor = PrayViolet.copy(.35f))
+            .clip(shape),
+    ) {
+        com.prayerkey.manna.ui.worlds.WorldScene(world, animate = true, modifier = Modifier.matchParentSize())
+        Box(
+            Modifier.matchParentSize().background(
+                Brush.verticalGradient(
+                    0f to Color(0xFF12001F).copy(.10f), .35f to Color(0xFF2A0878).copy(.42f), 1f to Color(0xFF12001F).copy(.88f),
+                ),
+            ),
+        )
+        Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 22.dp)) {
+            Text(
+                "What's on your heart?", color = Color.White, fontFamily = DisplaySerif,
+                fontWeight = FontWeight.Bold, fontSize = 30.sp, lineHeight = 35.sp,
+            )
+            Surface(
+                Modifier.fillMaxWidth().padding(top = 18.dp), shape = RoundedCornerShape(22.dp),
+                color = Color.White.copy(.16f), border = BorderStroke(1.dp, Color.White.copy(.30f)),
+            ) {
+                Column(Modifier.padding(start = 16.dp, end = 10.dp, top = 14.dp, bottom = 10.dp)) {
+                    androidx.compose.foundation.text.BasicTextField(
+                        value, onChange, Modifier.fillMaxWidth().heightIn(min = 78.dp),
+                        textStyle = androidx.compose.ui.text.TextStyle(color = Color.White, fontFamily = UtilitySans, fontSize = 18.sp, lineHeight = 26.sp),
+                        cursorBrush = androidx.compose.ui.graphics.SolidColor(Pk.GoldLight),
+                        decorationBox = { inner -> Box { if (value.isBlank()) Text("Type it, or tap the mic and say it", color = Color.White.copy(.66f), fontSize = 17.sp); inner() } },
+                    )
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Surface(onClick = { voice.launch() }, shape = CircleShape, color = Color.White.copy(.18f)) {
+                            Icon(Icons.Outlined.MicNone, "Speak your prayer", Modifier.padding(10.dp).size(22.dp), tint = Color.White)
+                        }
+                        Spacer(Modifier.weight(1f))
+                        val ready = value.isNotBlank()
+                        Surface(onClick = onSend, enabled = ready && !loading, shape = RoundedCornerShape(99.dp), color = if (ready) Pk.GoldLight else Color.White.copy(.18f)) {
+                            Row(Modifier.padding(start = 18.dp, end = 14.dp, top = 11.dp, bottom = 11.dp), verticalAlignment = Alignment.CenterVertically) {
+                                if (loading) CircularProgressIndicator(Modifier.size(18.dp), color = Pk.DeepDark, strokeWidth = 2.dp)
+                                else {
+                                    Text("Pray", color = if (ready) Pk.DeepDark else Color.White.copy(.7f), fontFamily = UtilitySans, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                                    Icon(Icons.Outlined.ArrowForward, null, Modifier.padding(start = 6.dp).size(18.dp), tint = if (ready) Pk.DeepDark else Color.White.copy(.7f))
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            // quick starts wrap, so none is ever cut off at the edge
+            FlowRow(
+                Modifier.fillMaxWidth().padding(top = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                QuickStarts.forEach { (label, words) ->
+                    Surface(
+                        onClick = { onPick(words) }, shape = RoundedCornerShape(99.dp),
+                        color = Color.White.copy(.14f), border = BorderStroke(1.dp, Color.White.copy(.28f)),
+                    ) {
+                        Text(label, Modifier.padding(horizontal = 14.dp, vertical = 8.dp), color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    }
                 }
             }
         }
@@ -242,14 +296,51 @@ fun PrayerScreen(
 }
 
 @Composable private fun GeneratedPrayerView(prayer: GeneratedPrayer, speechReady: Boolean, onListen: () -> Unit, onSave: () -> Unit, onAgain: () -> Unit) {
-    Text("A prayer for you", Modifier.padding(top = 34.dp), color = PrayGold, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
-    Text(prayer.title, Modifier.padding(top = 10.dp), color = PrayInk, fontFamily = DisplaySerif, fontWeight = FontWeight.Bold, fontSize = 34.sp, lineHeight = 39.sp)
-    prayer.verses.firstOrNull()?.let { (ref, verse) -> Surface(Modifier.fillMaxWidth().padding(top = 24.dp), shape = RoundedCornerShape(24.dp), color = PrayPanel, border = BorderStroke(1.dp, PrayLine), shadowElevation = 2.dp) { Column(Modifier.padding(20.dp)) { Text(ref, color = PrayGold, fontSize = 13.sp, fontWeight = FontWeight.Bold); Text(verse, Modifier.padding(top = 8.dp), color = PrayInk, fontFamily = BookSerif, fontStyle = FontStyle.Italic, fontSize = 18.sp, lineHeight = 27.sp) } } }
-    Text(prayer.prayer, Modifier.padding(top = 25.dp), color = PrayInk.copy(.9f), fontFamily = BookSerif, fontSize = 20.sp, lineHeight = 31.sp)
+    val worlds = com.prayerkey.manna.ui.worlds.VerseWorld.entries.filter { it != com.prayerkey.manna.ui.worlds.VerseWorld.PROMISE }
+    val world = remember(prayer.id) { worlds[(prayer.verses.firstOrNull()?.first ?: prayer.title).hashCode().mod(worlds.size)] }
+    val shape = RoundedCornerShape(30.dp)
+    var kept by remember(prayer.id) { mutableStateOf(false) }
+    Box(
+        Modifier.fillMaxWidth().padding(top = 6.dp)
+            .shadow(14.dp, shape, ambientColor = PrayViolet.copy(.35f), spotColor = PrayViolet.copy(.35f))
+            .clip(shape),
+    ) {
+        com.prayerkey.manna.ui.worlds.WorldScene(world, animate = true, modifier = Modifier.matchParentSize())
+        Box(
+            Modifier.matchParentSize().background(
+                Brush.verticalGradient(0f to Color.Black.copy(.08f), .4f to Color(0xFF12001F).copy(.40f), 1f to Color(0xFF12001F).copy(.90f)),
+            ),
+        )
+        Column(Modifier.fillMaxWidth().padding(start = 22.dp, end = 22.dp, top = 96.dp, bottom = 24.dp)) {
+            Text(prayer.title, color = Color.White, fontFamily = DisplaySerif, fontWeight = FontWeight.Bold, fontSize = 28.sp, lineHeight = 33.sp)
+            prayer.verses.firstOrNull()?.let { (ref, verse) ->
+                Box(Modifier.padding(top = 18.dp).width(36.dp).height(2.dp).background(Pk.GoldLight))
+                Text(verse, Modifier.padding(top = 14.dp), color = Color.White.copy(.94f), fontFamily = BookSerif, fontStyle = FontStyle.Italic, fontSize = 17.sp, lineHeight = 25.sp)
+                Text(ref, Modifier.padding(top = 8.dp), color = Pk.GoldLight, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+            }
+        }
+    }
+    // the gold Amen below closes the prayer, so the text's own last Amen steps aside
+    val body = prayer.prayer.trimEnd().removeSuffix("Amen.").removeSuffix("Amen").trimEnd()
+    Text(body, Modifier.padding(top = 26.dp, start = 4.dp, end = 4.dp), color = PrayInk.copy(.92f), fontFamily = BookSerif, fontSize = 19.sp, lineHeight = 30.sp)
+    Row(Modifier.padding(top = 18.dp, start = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.width(22.dp).height(1.dp).background(PrayGold))
+        Text("Amen", Modifier.padding(start = 10.dp), color = PrayGold, fontFamily = DisplaySerif, fontStyle = FontStyle.Italic, fontSize = 18.sp)
+    }
     if (prayer.encouragement.isNotBlank()) Text(prayer.encouragement, Modifier.padding(top = 20.dp), color = PrayMuted, fontSize = 14.sp, lineHeight = 22.sp)
     Row(Modifier.fillMaxWidth().padding(top = 28.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        OutlinedButton(onListen, enabled = speechReady, modifier = Modifier.weight(1f), border = BorderStroke(1.dp, PrayLine)) { Icon(Icons.Outlined.VolumeUp, null); Text(" LISTEN") }
-        Button(onSave, modifier = Modifier.weight(1f), colors = ButtonDefaults.buttonColors(containerColor = PrayViolet)) { Icon(Icons.Outlined.BookmarkBorder, null); Text(" KEEP") }
+        OutlinedButton(
+            onListen, enabled = speechReady, modifier = Modifier.weight(1f).height(52.dp),
+            shape = RoundedCornerShape(99.dp), border = BorderStroke(1.dp, PrayViolet.copy(.35f)),
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = PrayViolet),
+        ) { Icon(Icons.Outlined.VolumeUp, null, Modifier.size(19.dp)); Text("  Listen", fontWeight = FontWeight.Bold) }
+        Button(
+            { if (!kept) { onSave(); kept = true } }, modifier = Modifier.weight(1f).height(52.dp),
+            shape = RoundedCornerShape(99.dp), colors = ButtonDefaults.buttonColors(containerColor = PrayViolet),
+        ) {
+            Icon(if (kept) Icons.Outlined.BookmarkAdded else Icons.Outlined.BookmarkBorder, null, Modifier.size(19.dp))
+            Text(if (kept) "  Kept" else "  Keep", fontWeight = FontWeight.Bold)
+        }
     }
-    TextButton(onAgain, Modifier.fillMaxWidth().padding(top = 12.dp)) { Text("Pray about something else", color = PrayGold, fontSize = 13.sp) }
+    TextButton(onAgain, Modifier.fillMaxWidth().padding(top = 10.dp)) { Text("Pray about something else", color = PrayViolet, fontSize = 14.sp, fontWeight = FontWeight.SemiBold) }
 }

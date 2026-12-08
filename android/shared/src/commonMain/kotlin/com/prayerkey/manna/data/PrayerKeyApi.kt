@@ -52,36 +52,79 @@ object PrayerKeyApi {
         }
 
     private fun localPrayer(userRequest: String, moods: List<String>): GeneratedPrayer {
-        val need = userRequest.trim().ifBlank { "the need I carry today" }
-        val lower = need.lowercase()
-        val (reference, verse) = when {
-            listOf("fear", "afraid", "anxious", "worry", "worried").any(lower::contains) ->
-                "Philippians 4:6-7" to "In everything, through prayer and petition with thanksgiving, present your requests to God. And the peace of God will guard your hearts and minds in Christ Jesus."
-            listOf("wisdom", "decision", "direction", "confused").any(lower::contains) ->
-                "James 1:5" to "If any of you lacks wisdom, he should ask God, who gives to all generously and ungrudgingly, and it will be given to him."
-            listOf("heal", "health", "sick", "pain").any(lower::contains) ->
-                "Psalm 103:2-3" to "My soul, bless the Lord, and do not forget all his benefits. He forgives all your iniquity; he heals all your diseases."
-            listOf("family", "marriage", "child", "children").any(lower::contains) ->
-                "Joshua 24:15" to "As for me and my family, we will worship the Lord."
-            listOf("work", "job", "money", "provision", "debt").any(lower::contains) ->
-                "Philippians 4:19" to "My God will supply all your needs according to his riches in glory in Christ Jesus."
-            else -> "Psalm 37:5" to "Commit your way to the Lord; trust in him, and he will act."
+        val need = userRequest.trim().replace(Regex("\\s+"), " ")
+            .replace(Regex("^(please\\s+)?(help\\s+me\\s+)?pray\\s+(for|about|over)\\s+", RegexOption.IGNORE_CASE), "")
+            .trimEnd('.', '!', '?', ',')
+            .ifBlank { "the need I carry today" }
+        val lower = (need + " " + moods.joinToString(" ")).lowercase()
+        val who = whoFor(need)
+        fun has(vararg words: String) = words.any { Regex("\\b$it").containsMatchIn(lower) }
+
+        // Whole verses, King James Version, word for word.
+        data class Need(val theme: String, val ref: String, val text: String, val ask: String)
+        val n = when {
+            has("thank", "grateful", "praise", "testimony") -> Need("thanksgiving", "Psalm 107:1",
+                "O give thanks unto the LORD, for he is good: for his mercy endureth for ever.",
+                "Before anything else, thank You. Thank You for mercy none of us earned and for prayers You have already answered. Keep this heart grateful in every season.")
+            has("heal", "sick", "pain", "hospital", "surgery", "cancer", "ill") -> Need("healing", "Psalm 103:2-3",
+                "Bless the LORD, O my soul, and forget not all his benefits: Who forgiveth all thine iniquities; who healeth all thy diseases;",
+                "Breathe Your life into ${who.obj} body. Where there is pain, bring relief; where there is weakness, bring strength; and guide every hand that gives care.")
+            has("job", "work", "money", "debt", "rent", "provision", "business", "finance") -> Need("provision", "Philippians 4:19",
+                "But my God shall supply all your need according to his riches in glory by Christ Jesus.",
+                "You are the God who provides. Open the right door at the right time, give ${who.obj} favour with those who decide, and supply every need from Your riches.")
+            has("travel", "journey", "flight", "trip") -> Need("journey mercies", "Psalm 121:8",
+                "The LORD shall preserve thy going out and thy coming in from this time forth, and even for evermore.",
+                "Go before ${who.obj}, stand behind ${who.obj}, and be beside ${who.obj} on the way. Bring ${who.obj} to the destination safely and in peace.")
+            has("wisdom", "decision", "direction", "confused", "choose", "exam", "study") -> Need("wisdom", "James 1:5",
+                "If any of you lack wisdom, let him ask of God, that giveth to all men liberally, and upbraideth not; and it shall be given him.",
+                "Give ${who.obj} wisdom for the next step. Make the right path plain, close every door that would lead away from Your will, and settle ${who.pos} heart with peace.")
+            has("fear", "afraid", "anxious", "anxiety", "worry", "worried", "scared", "stress", "sleep") -> Need("peace of mind", "Philippians 4:6-7",
+                "Be careful for nothing; but in every thing by prayer and supplication with thanksgiving let your requests be made known unto God. And the peace of God, which passeth all understanding, shall keep your hearts and minds through Christ Jesus.",
+                "Quiet the storm inside ${who.obj}. Take the worries that are too heavy to carry, replace fear with faith, and let Your peace keep ${who.pos} heart and mind.")
+            has("family", "marriage", "husband", "wife", "home", "child", "children") -> Need("my family", "Acts 16:31",
+                "And they said, Believe on the Lord Jesus Christ, and thou shalt be saved, and thy house.",
+                "Cover this home with Your protection. Where there is distance, bring closeness; where there is conflict, bring peace; and let love lead every conversation.")
+            else -> Need("this need", "Psalm 37:5",
+                "Commit thy way unto the LORD; trust also in him; and he shall bring it to pass.",
+                "Give wisdom for what must be done, courage for what must be faced, and peace about what must be left in Your hands.")
         }
         val feeling = moods.firstOrNull()?.lowercase()?.let { " You see that I feel $it, and I do not have to hide it from You." }.orEmpty()
+        val gap = if (who.self) "" else "\n\nI stand in the gap for ${who.name}. You love ${who.obj} even more than I do, and You see every part of this."
         return GeneratedPrayer(
             id = "local-${nowMillis()}",
             title = when {
-                "family" in lower -> "Peace for My Family"
-                "wisdom" in lower || "decision" in lower -> "Wisdom for the Next Step"
-                "heal" in lower || "health" in lower -> "Grace and Healing"
-                else -> "I Place This in Your Hands"
+                !who.self -> "A prayer for ${who.name}"
+                n.theme == "thanksgiving" -> "A prayer of thanksgiving"
+                else -> "A prayer for ${n.theme}"
             },
-            prayer = "Father, I come to You honestly and without pretending.$feeling\n\nYou know this concern completely: $need\n\nLet Your Word steady my heart. Give me wisdom for what I must do, courage for what I must face, and peace about what I must leave in Your hands. Close every path that would lead me away from Your will, and make the next faithful step clear.\n\nGuard my heart from fear and impatience. Help me notice Your grace today and respond with obedience. I trust Your character even while I wait for the answer.\n\nIn the name of Jesus, amen.",
-            // The prayer is the thing. Telling somebody how to pray it was
-            // the app talking over the prayer it had just written.
+            prayer = "Father, I come to You honestly and without pretending.$feeling\n\n" +
+                "I lay this at Your feet: $need. You know it fully, even better than I can put it into words.$gap\n\n" +
+                "Lord, ${n.ask.replaceFirstChar { it.lowercase() }}\n\n" +
+                "I leave this in Your faithful hands, and I choose to walk in peace. In the name of Jesus Christ I pray.",
             encouragement = "",
-            verses = listOf(reference to verse),
+            verses = listOf(n.ref to n.text),
         )
+    }
+
+    private class Who(val self: Boolean, val name: String, val obj: String, val pos: String)
+
+    /** "my brother lost his job" is a prayer for my brother, in his words. */
+    private fun whoFor(text: String): Who {
+        val he = listOf("brother", "father", "dad", "daddy", "son", "husband", "uncle", "grandfather", "grandpa", "boyfriend", "nephew", "pastor")
+        val she = listOf("sister", "mother", "mum", "mom", "mummy", "daughter", "wife", "aunt", "aunty", "grandmother", "grandma", "girlfriend", "niece")
+        val they = listOf("best friend", "friend", "parents", "children", "kids", "family", "baby", "colleague", "neighbour", "neighbor", "cousin")
+        val m = Regex("\\b(my|our)\\s+(${(they + he + she).joinToString("|")})\\b", RegexOption.IGNORE_CASE).find(text)
+        if (m != null) {
+            val word = m.groupValues[2].lowercase()
+            val name = "${m.groupValues[1].lowercase()} $word"
+            val lower = text.lowercase()
+            return when {
+                word in he || (word in they && Regex("\\b(he|him|his)\\b").containsMatchIn(lower) && word.endsWith("friend")) -> Who(false, name, "him", "his")
+                word in she || (word in they && Regex("\\b(she|her)\\b").containsMatchIn(lower) && word.endsWith("friend")) -> Who(false, name, "her", "her")
+                else -> Who(false, name, "them", "their")
+            }
+        }
+        return Who(true, "me", "me", "my")
     }
 
     suspend fun prayerTopics(): List<PrayerTopic> {
