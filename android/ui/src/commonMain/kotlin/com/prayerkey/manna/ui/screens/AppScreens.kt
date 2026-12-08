@@ -168,16 +168,25 @@ fun BibleScreen(
     /* Two ways to be in the Bible, and they are different acts. The deck
        hands you a verse; the book is for sitting down and reading one. */
     // the tab opens on the book, at the chapter you were reading; the verse cards are one step back
-    var bookMode by remember { mutableStateOf(true) }
+    // the tab opens on the shelf: search, carry on, the ways to read, then every book
+    var bookMode by remember { mutableStateOf(false) }
     var libraryMode by remember { mutableStateOf(false) }
     var audioMode by remember { mutableStateOf(false) }
     var myBibleMode by remember { mutableStateOf(false) }
+    var cardsMode by remember { mutableStateOf(false) }
+    var shelfBook by remember { mutableStateOf<String?>(null) }
+    var reading by remember { mutableStateOf<Pair<String, Int>?>(null) }
+    var readingVerse by remember { mutableStateOf<Int?>(null) }
+    var audioStart by remember { mutableStateOf<Pair<String, Int>?>(null) }
+    fun read(book: String, chapter: Int, verse: Int? = null) { reading = book to chapter; readingVerse = verse }
     LaunchedEffect(Unit) { com.prayerkey.manna.data.VerseMarks.load(shareContext) }
-    androidx.compose.ui.backhandler.BackHandler(enabled = bookMode || libraryMode || audioMode || showMemory) {
-        bookMode = false
-        libraryMode = false
-        audioMode = false
-        showMemory = false
+    androidx.compose.ui.backhandler.BackHandler(enabled = bookMode || libraryMode || audioMode || showMemory || cardsMode || reading != null || shelfBook != null) {
+        when {
+            bookMode || libraryMode || audioMode -> { bookMode = false; libraryMode = false; audioMode = false }
+            reading != null -> { reading = null; readingVerse = null }
+            shelfBook != null -> shelfBook = null
+            else -> { showMemory = false; cardsMode = false }
+        }
     }
 
     if (myBibleMode) {
@@ -187,13 +196,13 @@ fun BibleScreen(
 
     if (audioMode) {
         val active = currentVerse ?: shown.first()
-        val activeBook = active.reference.substringBeforeLast(' ').ifBlank { "Genesis" }
-        val activeChapter = active.reference.substringAfterLast(' ')
+        val activeBook = audioStart?.first ?: active.reference.substringBeforeLast(' ').ifBlank { "Genesis" }
+        val activeChapter = audioStart?.second ?: active.reference.substringAfterLast(' ')
             .substringBefore(':').toIntOrNull() ?: 1
         com.prayerkey.manna.ui.book.AudioBibleScreen(
             startBook = activeBook,
             startChapter = activeChapter,
-            onClose = { audioMode = false },
+            onClose = { audioMode = false; audioStart = null },
         )
         return
     }
@@ -207,13 +216,7 @@ fun BibleScreen(
             onRibbon = onReaderRibbon,
             onClose = { bookMode = false },
             placeKey = "tab",
-            onReadPlain = { book, chapter ->
-                bookMode = false
-                scope.launch {
-                    chapterVerses = bible.chapter(book, chapter)
-                    chapterTitle = "$book $chapter"
-                }
-            },
+            onReadPlain = { book, chapter -> bookMode = false; read(book, chapter) },
         )
         return
     }
@@ -224,14 +227,47 @@ fun BibleScreen(
             onChooseTranslation = { libraryMode = false; pickerOpen = true },
             onPull = { libraryMode = false },
             onFlip = { libraryMode = false; bookMode = true },
-            onOpenChapter = { book, chapter ->
-                libraryMode = false
-                scope.launch {
-                    chapterVerses = bible.chapter(book, chapter)
-                    chapterTitle = "$book $chapter"
-                }
-            },
+            onOpenChapter = { book, chapter -> libraryMode = false; read(book, chapter) },
         )
+        return
+    }
+
+    reading?.let { (book, chapter) ->
+        com.prayerkey.manna.ui.bible.BibleChapterReader(
+            bible = bible, book = book, chapter = chapter, verse = readingVerse,
+            onBack = { reading = null; readingVerse = null },
+            onGo = { b, c -> read(b, c) },
+            onListen = { audioStart = book to chapter; audioMode = true },
+            onLikeABook = { bookMode = true },
+        )
+        return
+    }
+
+    shelfBook?.let { book ->
+        com.prayerkey.manna.ui.bible.BibleChapterGrid(
+            book = book,
+            reading = com.prayerkey.manna.ui.bible.BiblePlace.get(shareContext),
+            onChapter = { c -> read(book, c) },
+            onBack = { shelfBook = null },
+        )
+        return
+    }
+
+    if (!cardsMode) {
+        Box(Modifier.fillMaxSize()) {
+            com.prayerkey.manna.ui.bible.BibleShelfHome(
+                bible = bible,
+                onRead = { b, c, v -> read(b, c, v) },
+                onBook = { b -> if (com.prayerkey.manna.data.BibleCanon.chapters(b) == 1) read(b, 1) else shelfBook = b },
+                onVersion = { pickerOpen = true },
+                onLikeABook = { bookMode = true },
+                onVerseCards = { cardsMode = true },
+                onListen = { b, c -> audioStart = b to c; audioMode = true },
+                onMyBible = { myBibleMode = true },
+                onMemorize = { cardsMode = true; showMemory = true },
+            )
+        }
+        VersionSheet(pickerOpen, translation, onTranslation) { pickerOpen = false }
         return
     }
 
@@ -312,38 +348,7 @@ fun BibleScreen(
         }
     }
 
-    /* ── Version picker — premium bottom sheet ── */
-    if (pickerOpen) {
-        ModalBottomSheet(onDismissRequest = { pickerOpen = false }, containerColor = Canvas) {
-            Column(Modifier.fillMaxWidth().padding(horizontal = 22.dp).padding(bottom = 40.dp)) {
-                Text("Choose your Bible", fontFamily = BookSerif, fontSize = 28.sp)
-                Spacer(Modifier.height(16.dp))
-                LazyColumn(Modifier.heightIn(max = 560.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                    items(BIBLE_VERSIONS, key = { it.id }) { item ->
-                        val active = item.id == translation
-                        Surface(
-                            onClick = { onTranslation(item.id); pickerOpen = false },
-                            shape = RoundedCornerShape(20.dp),
-                            color = if (active) Night else Color.White,
-                            border = androidx.compose.foundation.BorderStroke(1.dp, if (active) Night else Hairline),
-                        ) {
-                            Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Column(Modifier.weight(1f)) {
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Text(item.id, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = if (active) Gold else Ink)
-                                        Spacer(Modifier.width(8.dp))
-                                        SourcePill(item.source)
-                                    }
-                                    Text(item.name, color = if (active) Color.White.copy(.7f) else Muted, fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
-                                }
-                                if (active) Icon(Icons.Outlined.Check, "Selected", tint = Gold, modifier = Modifier.size(19.dp))
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
+    VersionSheet(pickerOpen, translation, onTranslation) { pickerOpen = false }
     selectedVerse?.let { verse ->
         ModalBottomSheet(onDismissRequest = { selectedVerse = null }, containerColor = Canvas) {
             VerseDetail(
@@ -362,8 +367,7 @@ fun BibleScreen(
                         val source = runCatching { bible.search(verse.reference, 1).firstOrNull() }.getOrNull()
                         if (source != null) {
                             selectedVerse = null
-                            chapterTitle = "${source.book} ${source.chapter}"
-                            chapterVerses = bible.chapter(source.book, source.chapter)
+                            read(source.book, source.chapter, source.verse)
                         }
                     }
                 },
@@ -1450,3 +1454,40 @@ private fun ThemeSetting(prefs: UserPrefs, onUpdate: (UserPrefs) -> Unit) {
         }
     }
 }
+
+/* ── Version picker — premium bottom sheet ── */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun VersionSheet(open: Boolean, translation: String, onTranslation: (String) -> Unit, onDismiss: () -> Unit) {
+    if (!open) return
+
+        ModalBottomSheet(onDismissRequest = onDismiss, containerColor = Canvas) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = 22.dp).padding(bottom = 40.dp)) {
+                Text("Choose your Bible", fontFamily = BookSerif, fontSize = 28.sp)
+                Spacer(Modifier.height(16.dp))
+                LazyColumn(Modifier.heightIn(max = 560.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                    items(BIBLE_VERSIONS, key = { it.id }) { item ->
+                        val active = item.id == translation
+                        Surface(
+                            onClick = { onTranslation(item.id); onDismiss() },
+                            shape = RoundedCornerShape(20.dp),
+                            color = if (active) Night else Color.White,
+                            border = androidx.compose.foundation.BorderStroke(1.dp, if (active) Night else Hairline),
+                        ) {
+                            Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f)) {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Text(item.id, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = if (active) Gold else Ink)
+                                        Spacer(Modifier.width(8.dp))
+                                        SourcePill(item.source)
+                                    }
+                                    Text(item.name, color = if (active) Color.White.copy(.7f) else Muted, fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
+                                }
+                                if (active) Icon(Icons.Outlined.Check, "Selected", tint = Gold, modifier = Modifier.size(19.dp))
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
