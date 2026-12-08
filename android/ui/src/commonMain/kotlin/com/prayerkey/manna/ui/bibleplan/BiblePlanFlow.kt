@@ -183,7 +183,7 @@ fun BiblePlanRoute(
                 onProgress = { stage = PlanStage.Progress },
                 onComplete = {
                     keep(progress.copy(done = progress.done + day))
-                    com.prayerkey.manna.data.Walk.mark(context)
+                    com.prayerkey.manna.data.DayRhythm.mark(context, com.prayerkey.manna.data.Rhythm.READ)
                     stage = if (progress.complete(plan.length)) {
                         ReadingPlanStore.markFinished(context, plan.id)
                         PlanStage.Finished

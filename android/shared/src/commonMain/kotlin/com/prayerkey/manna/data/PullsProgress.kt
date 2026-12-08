@@ -54,7 +54,7 @@ sealed class PullsProgress(private val file: String, private val noun: String) {
         if (now > progress(context, date)) editor.putInt(at(date), now)
         editor.apply()
         // a few cards prayed or read is a day met with God
-        if (now >= minOf(3, outOf.takeIf { it > 0 } ?: 3)) Walk.mark(context)
+        if (now >= minOf(3, outOf.takeIf { it > 0 } ?: 3)) DayRhythm.mark(context, Rhythm.READ)
     }
 
     fun isComplete(context: PlatformContext, date: LocalDate = Clock.System.todayIn(TimeZone.currentSystemDefault())): Boolean {

@@ -131,7 +131,7 @@ fun AudioBibleScreen(
 
     // a minute of listening to Scripture is a day met with God
     LaunchedEffect(playing) {
-        if (playing) { kotlinx.coroutines.delay(60_000); if (playing) com.prayerkey.manna.data.Walk.mark(context) }
+        if (playing) { kotlinx.coroutines.delay(60_000); if (playing) com.prayerkey.manna.data.DayRhythm.mark(context, com.prayerkey.manna.data.Rhythm.READ) }
     }
     DisposableEffect(context) {
         val engine = Speaker(context) { status ->

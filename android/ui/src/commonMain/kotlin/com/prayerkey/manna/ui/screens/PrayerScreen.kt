@@ -152,7 +152,7 @@ fun PrayerScreen(
                         if (request.isNotBlank() && !loading) scope.launch {
                             loading = true; error = null
                             runCatching { PrayerKeyApi.generatePrayerReliable(request, emptyList()) }
-                                .onSuccess { generated = it }
+                                .onSuccess { generated = it; com.prayerkey.manna.data.DayRhythm.mark(context, com.prayerkey.manna.data.Rhythm.PRAY) }
                                 .onFailure { error = it.message ?: "Prayer could not be prepared. Please try again." }
                             loading = false
                         }

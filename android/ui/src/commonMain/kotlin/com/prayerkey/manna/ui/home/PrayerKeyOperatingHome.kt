@@ -580,6 +580,19 @@ fun PrayerKeyOperatingHome(
         Box(Modifier.pressable(.985f)) { PrayerOfTheDayCard(dayPrayer, today, prayerWeek, { scroll.value }) { prayerOfDayOpen = true } }
         // the verse of the day sits right under the prayer of the day
         Box(Modifier.padding(horizontal = 20.dp).padding(top = 16.dp).pressable()) { VerseCard(todayVerse, open = { biblePullsOpen = true }) }
+        // the day's three steps: pray, read, write
+        LaunchedEffect(today) { com.prayerkey.manna.data.DayRhythm.load(context) }
+        val rhythm by com.prayerkey.manna.data.DayRhythm.todayDone.collectAsState()
+        val prayedElsewhere = remember(today, prayerOfDayOpen, liveOpen) {
+            com.prayerkey.manna.data.PrayersOfTheDay.prayed(context, today) ||
+                com.prayerkey.manna.data.LivePrayer.joined(context, today)
+        }
+        DayWithGod(
+            done = if (prayedElsewhere) rhythm + com.prayerkey.manna.data.Rhythm.PRAY else rhythm,
+            onPray = { prayerOfDayOpen = true },
+            onRead = { biblePullsOpen = true },
+            onWrite = onOpenJournal,
+        )
 
         /* Below the two daily cards, everything is one shape: a row with the
            words on the left and a picture on the right. What you have started
@@ -665,19 +678,16 @@ fun PrayerKeyOperatingHome(
         }
         HomeSection("More for you", more, visible = 5)
         Spacer(Modifier.height(18.dp))
-        HomeSection("Discover", com.prayerkey.manna.ui.discover.discoverItems { discoverOpen = it }, visible = 4)
-        Spacer(Modifier.height(26.dp))
-        /* The page closes on the black Bible - the whole book, where the
-           verse card used to hand over one line of it. */
-        Column(Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 8.dp)) {
-            com.prayerkey.manna.ui.book.MonochromeBibleCard(
-                onOpen = { monoBibleOpen = true },
-                modifier = Modifier.fillMaxWidth().aspectRatio(.78f).pressable(.98f),
-            )
+        HomeCarousel("Discover", com.prayerkey.manna.ui.discover.discoverItems { discoverOpen = it })
+        val biblePlace = remember(today) {
+            com.prayerkey.manna.ui.bible.BiblePlace.get(context)?.let { (book, ch) -> com.prayerkey.manna.ui.bible.chapterLabel(book, ch) }
         }
-        // the page closes on finding a word in the Bible, under the Bible itself
-        Spacer(Modifier.height(10.dp))
-        HomeSingleRow(HomeItem("Bible", "Verses by topic", Res.drawable.bible_cover_red) { topicalBibleOpen = true })
+        HomeBibleClose(
+            place = biblePlace,
+            onContinue = onOpenBible,
+            onBlackBible = { monoBibleOpen = true },
+            onTopics = { topicalBibleOpen = true },
+        )
         Spacer(Modifier.height(24.dp))
         }
 
@@ -1714,7 +1724,7 @@ private fun CircularImageShortcut(item: HomeShortcut, modifier: Modifier = Modif
             if (now.hour != clockNow.hour || now.minute != clockNow.minute || now.toLocalDate() != clockNow.toLocalDate()) clockNow = now
             completed = keptOn(now.toLocalDate())
             // a kept stop on today's path is a day walked with God
-            if (completed.isNotEmpty()) com.prayerkey.manna.data.Walk.mark(context)
+            if (completed.isNotEmpty()) com.prayerkey.manna.data.DayRhythm.mark(context, com.prayerkey.manna.data.Rhythm.PRAY)
             kotlinx.coroutines.delay(1_000)
         }
     }

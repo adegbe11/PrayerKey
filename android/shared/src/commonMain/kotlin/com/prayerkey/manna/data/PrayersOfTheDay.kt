@@ -114,6 +114,7 @@ object PrayersOfTheDay {
         context.keyValues(STORE).getBoolean(date.toString(), false)
 
     fun markPrayed(context: PlatformContext, date: LocalDate) {
+        runCatching { DayRhythm.mark(context, Rhythm.PRAY) }
         context.keyValues(STORE).edit().putBoolean(date.toString(), true).apply()
     }
 

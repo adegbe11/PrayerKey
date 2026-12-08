@@ -356,6 +356,9 @@ fun BibleChapterReader(
     var verses by remember(book, chapter) { mutableStateOf<List<BibleVerse>>(emptyList()) }
     LaunchedEffect(book, chapter) {
         BiblePlace.set(context, book, chapter)
+        // a chapter sat with for half a minute is a day's reading
+        kotlinx.coroutines.delay(30_000)
+        com.prayerkey.manna.data.DayRhythm.mark(context, com.prayerkey.manna.data.Rhythm.READ)
         verses = runCatching { bible.chapter(book, chapter) }.getOrDefault(emptyList())
     }
     LaunchedEffect(Unit) { VerseMarks.load(context) }

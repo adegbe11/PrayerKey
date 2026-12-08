@@ -76,7 +76,7 @@ object PrayingFor {
     /** Marks today as prayed for this person; praying for someone is a day with God. */
     fun prayed(context: PlatformContext, id: Long, day: Long) {
         change(context, id) { if (it.prayedOn(day)) it else it.copy(prayed = (it.prayed + day).takeLast(400)) }
-        runCatching { Walk.mark(context) }
+        runCatching { DayRhythm.mark(context, Rhythm.PRAY) }
     }
 
     fun answered(context: PlatformContext, id: Long, note: String, now: Long) =

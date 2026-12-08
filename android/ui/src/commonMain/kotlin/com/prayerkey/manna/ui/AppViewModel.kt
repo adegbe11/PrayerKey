@@ -187,6 +187,7 @@ class AppViewModel(private val context: PlatformContext, private val store: Mann
     fun recordDailyPull() { io { val s = store.recordDailyPull(); _streak.value = s; walked() } }
     /** Any real moment with God keeps the walk going. */
     private fun walked() { runCatching { com.prayerkey.manna.data.Walk.mark(context) } }
+    private fun did(kind: com.prayerkey.manna.data.Rhythm) { runCatching { com.prayerkey.manna.data.DayRhythm.mark(context, kind) } }
     fun memorize(card: VerseCard) = io { store.memorize(card); _memory.value = store.memoryVerses(); walked() }
     fun reviewMemory(reference: String, correct: Boolean) = io { store.reviewMemory(reference, correct); _memory.value = store.memoryVerses(); walked() }
     fun updatePreferences(prefs: UserPrefs) {
@@ -260,24 +261,24 @@ class AppViewModel(private val context: PlatformContext, private val store: Mann
      * worse than no button.
      */
     /** A prayer prayed through the guided prayer, kept with what was brought. */
-    fun keepGuidedPrayer(request: String, title: String, prayer: String, scriptureRef: String?) = io {
+    fun keepGuidedPrayer(request: String, title: String, prayer: String, scriptureRef: String?) = io { did(com.prayerkey.manna.data.Rhythm.PRAY);
         store.savePrayer(title, request, prayer, scriptureRef)
         _journal.value = store.prayerJournal()
         walked()
     }
 
-    fun keepDevotionalPrayer(title: String, bringing: String) = io {
+    fun keepDevotionalPrayer(title: String, bringing: String) = io { did(com.prayerkey.manna.data.Rhythm.PRAY);
         store.savePrayer(title, bringing, "", null)
         _journal.value = store.prayerJournal()
         walked()
     }
 
-    fun addEntry(mood: String, body: String, gratitude: String, verseRef: String?, verseText: String?) = io {
+    fun addEntry(mood: String, body: String, gratitude: String, verseRef: String?, verseText: String?) = io { did(com.prayerkey.manna.data.Rhythm.WRITE);
         store.addJournalEntry(mood, body, gratitude, verseRef, verseText); refreshEntries(); walked()
     }
 
     /** The richer write flow: carries the entry's origin and prayer flag. */
-    fun addWrite(r: com.prayerkey.manna.ui.journal.WriteResult) = io {
+    fun addWrite(r: com.prayerkey.manna.ui.journal.WriteResult) = io { did(com.prayerkey.manna.data.Rhythm.WRITE);
         store.addJournalEntry(r.mood, r.body, r.gratitude, r.verseRef, r.verseText, r.source, r.isPrayer, r.title, r.tags, r.journal, r.favorite, r.location, r.weather, r.media, r.entryAt)
         refreshEntries()
         walked()
@@ -307,7 +308,7 @@ class AppViewModel(private val context: PlatformContext, private val store: Mann
     }
     fun deleteEntry(id: Long) = io { store.deleteJournalEntry(id); refreshEntries() }
 
-    fun savePrayer(request: String, prayer: GeneratedPrayer) = io {
+    fun savePrayer(request: String, prayer: GeneratedPrayer) = io { did(com.prayerkey.manna.data.Rhythm.PRAY);
         store.savePrayer(prayer.title, request, prayer.prayer, prayer.verses.firstOrNull()?.first)
         store.save(VerseCard(prayer.verses.firstOrNull()?.first ?: prayer.title, "PRAYER", prayer.prayer, ""))
         _journal.value = store.prayerJournal()
