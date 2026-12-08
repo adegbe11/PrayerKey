@@ -139,7 +139,9 @@ export function composePrayer(raw: string, moods: string[] = []): ComposedPrayer
   let needText = person.phrase ? raw.replace(person.phrase, " ") : raw;
   // "lost his job" is about work, not a bereavement
   needText = needText.replace(/\blost\s+(my|his|her|their|our|your)\s+(job|work|business|money|contract|position|shop|house|home|phone|wallet|visa)\b/gi, "lost $2");
-  const scored = scoreCategories(needText + " " + moods.join(" "));
+  let scored = scoreCategories(needText + " " + moods.join(" "));
+  // "pray for my family" names no other need: then the people are the need
+  if (!scored.length) scored = scoreCategories(raw + " " + moods.join(" "));
   // a prayer that opens with thanks is a thanksgiving first, whatever else it names
   if (/^\s*(thank|praise|grateful|i am grateful|i'm grateful|glory to)/i.test(raw)) {
     const i = scored.findIndex((o) => o.key === "thanksgiving");
