@@ -9,7 +9,10 @@ def verse(ref):
     book, ch, a, b = m.group(1), int(m.group(2)), int(m.group(3)), int(m.group(4) or m.group(3))
     chap = books[NAMES.index(book)]["chapters"][ch - 1]
     text = " ".join(chap[v - 1] for v in range(a, b + 1))
-    return re.sub(r"[{}]", "", text).strip()
+    text = re.sub(r"\{[^{}]*:[^{}]*\}", "", text)     # translators' margin notes: {stripes: Heb. bruise}
+    text = re.sub(r"\[[^\]]*\]", "", text)          # psalm titles: [A Song of degrees of David.]
+    text = re.sub(r"[{}]", "", text)                  # italics braces: keep the words
+    return re.sub(r"\s+", " ", text).strip()
 p = root / "lib/prayer-engine/data.ts"
 s = p.read_text(encoding="utf-8")
 def fill(m):

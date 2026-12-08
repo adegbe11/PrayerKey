@@ -49,7 +49,7 @@ export const CATEGORIES: Record<string, PrayerCategory> = {
     verses: [
       { ref: "Jeremiah 30:17", text: "For I will restore health unto thee, and I will heal thee of thy wounds, saith the LORD; because they called thee an Outcast, saying, This is Zion, whom no man seeketh after." },
       { ref: "Psalm 103:2-3", text: "Bless the LORD, O my soul, and forget not all his benefits: Who forgiveth all thine iniquities; who healeth all thy diseases;" },
-      { ref: "Isaiah 53:5", text: "But he was wounded for our transgressions, he was bruised for our iniquities: the chastisement of our peace was upon him; and with his stripes we are healed. wounded: or, tormented stripes: Heb. bruise" },
+      { ref: "Isaiah 53:5", text: "But he was wounded for our transgressions, he was bruised for our iniquities: the chastisement of our peace was upon him; and with his stripes we are healed." },
     ],
   },
   finances: {
@@ -79,7 +79,7 @@ export const CATEGORIES: Record<string, PrayerCategory> = {
       { ref: "Psalm 37:25", text: "I have been young, and now am old; yet have I not seen the righteous forsaken, nor his seed begging bread." },
       { ref: "Philippians 4:19", text: "But my God shall supply all your need according to his riches in glory by Christ Jesus." },
       { ref: "Proverbs 18:16", text: "A man's gift maketh room for him, and bringeth him before great men." },
-      { ref: "Psalm 75:6-7", text: "For promotion cometh neither from the east, nor from the west, nor from the south. south: Heb. desert But God is the judge: he putteth down one, and setteth up another." },
+      { ref: "Psalm 75:6-7", text: "For promotion cometh neither from the east, nor from the west, nor from the south. But God is the judge: he putteth down one, and setteth up another." },
     ],
   },
   exams: {
@@ -92,7 +92,7 @@ export const CATEGORIES: Record<string, PrayerCategory> = {
     ],
     verses: [
       { ref: "James 1:5", text: "If any of you lack wisdom, let him ask of God, that giveth to all men liberally, and upbraideth not; and it shall be given him." },
-      { ref: "Daniel 1:17", text: "As for these four children, God gave them knowledge and skill in all learning and wisdom: and Daniel had understanding in all visions and dreams. Daniel...: or, he made Daniel understand" },
+      { ref: "Daniel 1:17", text: "As for these four children, God gave them knowledge and skill in all learning and wisdom: and Daniel had understanding in all visions and dreams." },
     ],
   },
   marriage: {
@@ -118,7 +118,7 @@ export const CATEGORIES: Record<string, PrayerCategory> = {
     ],
     verses: [
       { ref: "Joshua 24:15", text: "And if it seem evil unto you to serve the LORD, choose you this day whom ye will serve; whether the gods which your fathers served that were on the other side of the flood, or the gods of the Amorites, in whose land ye dwell: but as for me and my house, we will serve the LORD." },
-      { ref: "Psalm 133:1", text: "[A Song of degrees of David.] Behold, how good and how pleasant it is for brethren to dwell together in unity! together...: Heb. even together" },
+      { ref: "Psalm 133:1", text: "Behold, how good and how pleasant it is for brethren to dwell together in unity!" },
     ],
   },
   children: {
@@ -131,7 +131,7 @@ export const CATEGORIES: Record<string, PrayerCategory> = {
     ],
     verses: [
       { ref: "Isaiah 54:13", text: "And all thy children shall be taught of the LORD; and great shall be the peace of thy children." },
-      { ref: "Proverbs 22:6", text: "Train up a child in the way he should go: and when he is old, he will not depart from it. Train...: or, Catechise in...: Heb. in his way" },
+      { ref: "Proverbs 22:6", text: "Train up a child in the way he should go: and when he is old, he will not depart from it." },
     ],
   },
   fertility: {
@@ -143,7 +143,7 @@ export const CATEGORIES: Record<string, PrayerCategory> = {
       "Father, You make the barren woman a joyful mother of children. We trust Your timing even as we ask boldly: open the womb, sustain the pregnancy, and bring forth a healthy child whose life will glorify You.",
     ],
     verses: [
-      { ref: "Psalm 113:9", text: "He maketh the barren woman to keep house, and to be a joyful mother of children. Praise ye the LORD. to keep...: Heb. to dwell in an house" },
+      { ref: "Psalm 113:9", text: "He maketh the barren woman to keep house, and to be a joyful mother of children. Praise ye the LORD." },
       { ref: "Exodus 23:26", text: "There shall nothing cast their young, nor be barren, in thy land: the number of thy days I will fulfil." },
     ],
   },
@@ -194,7 +194,7 @@ export const CATEGORIES: Record<string, PrayerCategory> = {
     ],
     verses: [
       { ref: "Deuteronomy 8:18", text: "But thou shalt remember the LORD thy God: for it is he that giveth thee power to get wealth, that he may establish his covenant which he sware unto thy fathers, as it is this day." },
-      { ref: "Psalm 1:3", text: "And he shall be like a tree planted by the rivers of water, that bringeth forth his fruit in his season; his leaf also shall not wither; and whatsoever he doeth shall prosper. wither: Heb. fade" },
+      { ref: "Psalm 1:3", text: "And he shall be like a tree planted by the rivers of water, that bringeth forth his fruit in his season; his leaf also shall not wither; and whatsoever he doeth shall prosper." },
     ],
   },
   anxiety: {
@@ -223,7 +223,7 @@ export const CATEGORIES: Record<string, PrayerCategory> = {
       "Father of all comfort, wrap Your arms around this season of loss. Carry the memories tenderly, heal the heart that is torn, and remind {me} of the hope we have in You that death cannot take away.",
     ],
     verses: [
-      { ref: "Psalm 34:18", text: "The LORD is nigh unto them that are of a broken heart; and saveth such as be of a contrite spirit. unto...: Heb. to the broken of heart of a contrite...: Heb. contrite of spirit" },
+      { ref: "Psalm 34:18", text: "The LORD is nigh unto them that are of a broken heart; and saveth such as be of a contrite spirit." },
       { ref: "Matthew 5:4", text: "Blessed are they that mourn: for they shall be comforted." },
     ],
   },
@@ -237,7 +237,7 @@ export const CATEGORIES: Record<string, PrayerCategory> = {
     ],
     verses: [
       { ref: "Proverbs 3:5-6", text: "Trust in the LORD with all thine heart; and lean not unto thine own understanding. In all thy ways acknowledge him, and he shall direct thy paths." },
-      { ref: "Psalm 32:8", text: "I will instruct thee and teach thee in the way which thou shalt go: I will guide thee with mine eye. guide...: Heb. counsel thee, mine eye shall be upon thee" },
+      { ref: "Psalm 32:8", text: "I will instruct thee and teach thee in the way which thou shalt go: I will guide thee with mine eye." },
     ],
   },
   breakthrough: {
@@ -263,7 +263,7 @@ export const CATEGORIES: Record<string, PrayerCategory> = {
     ],
     verses: [
       { ref: "1 John 1:9", text: "If we confess our sins, he is faithful and just to forgive us our sins, and to cleanse us from all unrighteousness." },
-      { ref: "Psalm 51:10", text: "Create in me a clean heart, O God; and renew a right spirit within me. right: or, constant" },
+      { ref: "Psalm 51:10", text: "Create in me a clean heart, O God; and renew a right spirit within me." },
     ],
   },
   addiction: {
@@ -276,7 +276,7 @@ export const CATEGORIES: Record<string, PrayerCategory> = {
     ],
     verses: [
       { ref: "John 8:36", text: "If the Son therefore shall make you free, ye shall be free indeed." },
-      { ref: "1 Corinthians 10:13", text: "There hath no temptation taken you but such as is common to man: but God is faithful, who will not suffer you to be tempted above that ye are able; but will with the temptation also make a way to escape, that ye may be able to bear it. common...: or, moderate" },
+      { ref: "1 Corinthians 10:13", text: "There hath no temptation taken you but such as is common to man: but God is faithful, who will not suffer you to be tempted above that ye are able; but will with the temptation also make a way to escape, that ye may be able to bear it." },
     ],
   },
   loneliness: {
@@ -288,7 +288,7 @@ export const CATEGORIES: Record<string, PrayerCategory> = {
       "Father, You set the solitary in families. Heal the sting of rejection {I_have} carried, remind {me} of {my} worth in Your eyes, and open the way to relationships that are safe, honest and life-giving.",
     ],
     verses: [
-      { ref: "Psalm 68:6", text: "God setteth the solitary in families: he bringeth out those which are bound with chains: but the rebellious dwell in a dry land. in families: Heb. in a house" },
+      { ref: "Psalm 68:6", text: "God setteth the solitary in families: he bringeth out those which are bound with chains: but the rebellious dwell in a dry land." },
       { ref: "Deuteronomy 31:6", text: "Be strong and of a good courage, fear not, nor be afraid of them: for the LORD thy God, he it is that doth go with thee; he will not fail thee, nor forsake thee." },
     ],
   },
@@ -301,8 +301,8 @@ export const CATEGORIES: Record<string, PrayerCategory> = {
       "Father, weeping may endure for a night, but joy comes in the morning. Hold {me} through this night season. Surround {me} with people who care, give {me} courage to reach out for help, and restore the will to keep going.",
     ],
     verses: [
-      { ref: "Psalm 30:5", text: "For his anger endureth but a moment; in his favour is life: weeping may endure for a night, but joy cometh in the morning. his anger...: Heb. there is but a moment in his anger for a night: Heb. in the evening joy: Heb. singing" },
-      { ref: "Psalm 3:3", text: "But thou, O LORD, art a shield for me; my glory, and the lifter up of mine head. for: or, about" },
+      { ref: "Psalm 30:5", text: "For his anger endureth but a moment; in his favour is life: weeping may endure for a night, but joy cometh in the morning." },
+      { ref: "Psalm 3:3", text: "But thou, O LORD, art a shield for me; my glory, and the lifter up of mine head." },
     ],
   },
   thanksgiving: {
@@ -360,7 +360,7 @@ export const CATEGORIES: Record<string, PrayerCategory> = {
       "Lord, strength is running low, but our eyes are on You. They that wait upon You shall renew their strength; renew {mine} today. Where faith wavers, steady it; where {I_am} weary, carry {me}; and let {me} finish what You have given {me} to do.",
     ],
     verses: [
-      { ref: "Isaiah 40:31", text: "But they that wait upon the LORD shall renew their strength; they shall mount up with wings as eagles; they shall run, and not be weary; and they shall walk, and not faint. renew: Heb. change" },
+      { ref: "Isaiah 40:31", text: "But they that wait upon the LORD shall renew their strength; they shall mount up with wings as eagles; they shall run, and not be weary; and they shall walk, and not faint." },
     ],
   },
 };
