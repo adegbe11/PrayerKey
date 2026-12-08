@@ -69,8 +69,6 @@ fun PrayHub(
     val people by PrayingFor.people.collectAsState()
     val day = today().toEpochDays().toLong()
     val waiting = people.filter { it.answered == 0L }
-    val due = waiting.count { !it.prayedOn(day) }
-    val answered = people.count { it.answered != 0L }
 
     Column(Modifier.padding(top = 26.dp).fillMaxWidth()) {
         // the people you carry
@@ -107,18 +105,7 @@ fun PrayHub(
                 }
             }
             Column(Modifier.weight(1f).padding(start = 14.dp)) {
-                Text("Praying for", fontFamily = DisplaySerif, fontWeight = FontWeight.Bold, fontSize = 20.sp, color = Ink)
-                Text(
-                    when {
-                        waiting.isEmpty() && answered > 0 -> "$answered answered"
-                        waiting.isEmpty() -> "Pray for someone"
-                        due == 0 -> "Everyone prayed for today"
-                        due == 1 -> "1 waiting today"
-                        else -> "$due waiting today"
-                    },
-                    Modifier.padding(top = 2.dp), fontFamily = UtilitySans, fontSize = 13.sp,
-                    color = if (due > 0) Violet else Muted, fontWeight = if (due > 0) FontWeight.SemiBold else FontWeight.Normal,
-                )
+                Text("Pray for someone", fontFamily = DisplaySerif, fontWeight = FontWeight.Bold, fontSize = 20.sp, color = Ink)
             }
             Icon(Icons.Outlined.ChevronRight, null, tint = Color(0xFFB8B8BD), modifier = Modifier.size(22.dp))
         }
