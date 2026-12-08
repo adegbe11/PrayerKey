@@ -423,7 +423,16 @@ fun WriteSheet(
                 )
                 TextField(
                     body, { body = it },
-                    placeholder = { Text("Write more here…", fontSize = 15.5.sp) },
+                    // with no prompt chosen, the day's question is the first line's hint
+                    placeholder = {
+                        Text(
+                            if (prompt == null) com.prayerkey.manna.ui.screens.HOME_QUESTIONS[
+                                (com.prayerkey.manna.platform.today().toEpochDays().toLong())
+                                    .mod(com.prayerkey.manna.ui.screens.HOME_QUESTIONS.size.toLong()).toInt()
+                            ] else "Write more here…",
+                            fontSize = 15.5.sp,
+                        )
+                    },
                     colors = bare, minLines = 8,
                     textStyle = androidx.compose.ui.text.TextStyle(
                         fontSize = 15.5.sp, lineHeight = 26.sp, color = ink,
@@ -536,25 +545,6 @@ fun WriteSheet(
                first letter typed - the page belongs to the words after that. */
             val blank = !editing && prompt == null && title.isBlank() && body.isBlank() && media.isEmpty()
             Column(Modifier.fillMaxWidth().background(cs.background).navigationBarsPadding()) {
-                AnimatedVisibility(blank, enter = fadeIn(), exit = fadeOut() + shrinkVertically()) {
-                    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Row(
-                            Modifier.padding(horizontal = 14.dp).fillMaxWidth()
-                                .clip(RoundedCornerShape(16.dp))
-                                .border(1.dp, ink.copy(alpha = .10f), RoundedCornerShape(16.dp))
-                                .background(cs.surface)
-                                .padding(vertical = 10.dp),
-                        ) {
-                            StartTile(Icons.Outlined.Image, "Photos", ink, Modifier.weight(1f)) {
-                                mediaPicker.launch(MediaKind.Photos)
-                            }
-                            if (onTemplates != null) StartTile(Icons.Outlined.EditNote, "Templates", ink, Modifier.weight(1f), onTemplates)
-                            if (onPrompts != null) StartTile(Icons.Outlined.Lightbulb, "Prompts", ink, Modifier.weight(1f), onPrompts)
-                            StartTile(Icons.Outlined.Mic, "Voice", ink, Modifier.weight(1f)) { voiceDisclosure = true }
-                        }
-                        Spacer(Modifier.height(6.dp))
-                    }
-                }
                 AnimatedVisibility(marks) {
                     Row(
                         Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())
@@ -570,24 +560,33 @@ fun WriteSheet(
                         }
                     }
                 }
+                /* Day One's rule: one page, and every tool for it in a single
+                   bar above the keyboard. It scrolls sideways when the phone is
+                   narrow; Aa stays pinned at the end. */
                 Row(
-                    Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp),
+                    Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
+                  Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically) {
                     ToolGlyph(Icons.Outlined.Image, "Add photo", muted) {
                         mediaPicker.launch(MediaKind.Photos)
                     }
                     ToolGlyph(Icons.Outlined.Mic, "Dictate", muted) { voiceDisclosure = true }
+                    if (onTemplates != null) ToolGlyph(Icons.Outlined.EditNote, "Templates", muted, onTemplates)
+                    if (onPrompts != null) ToolGlyph(Icons.Outlined.Lightbulb, "Prompts", muted, onPrompts)
                     ToolGlyph(Icons.Outlined.MenuBook, "Attach today's verse", if (attachToday) accent else muted) {
                         attachToday = !attachToday
                     }
                     ToolGlyph(Icons.Outlined.VolunteerActivism, if (isPrayer) "On prayer list" else "Add to prayer list", if (isPrayer) accent else muted) {
                         isPrayer = !isPrayer
                     }
+                    ToolGlyph(Icons.Outlined.Tune, "Tags, mood, place and journal", if (showDetails) accent else muted) {
+                        showDetails = !showDetails
+                    }
                     ToolGlyph(Icons.Outlined.AttachFile, "Attach a file", muted) {
                         mediaPicker.launch(MediaKind.AnyFile)
                     }
-                    Spacer(Modifier.weight(1f))
+                  }
                     Text(
                         "Aa",
                         color = if (marks) accent else muted,

@@ -575,7 +575,7 @@ private fun JournalTimeline(
             modifier = Modifier.fillMaxWidth().padding(top = Space.block),
             colors = OutlinedTextFieldDefaults.colors(
                 focusedBorderColor = Electric, unfocusedBorderColor = Color.Transparent,
-                focusedContainerColor = AppleGray, unfocusedContainerColor = AppleGray,
+                focusedTextColor = Ink, unfocusedTextColor = Ink, focusedPlaceholderColor = Muted, unfocusedPlaceholderColor = Muted, focusedContainerColor = AppleGray, unfocusedContainerColor = AppleGray,
             ),
         )
         val popularTags = remember(entries) { entries.flatMap { it.tags }.groupingBy { it }.eachCount().entries.sortedByDescending { it.value }.take(8).map { it.key } }
@@ -589,13 +589,20 @@ private fun JournalTimeline(
             Modifier.padding(top = Space.block),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            var lastMonth = ""
             grouped.forEach { (day, dayEntries) ->
-                key("day-$day") {
-                    Text(
-                        dayLabel(day, today),
-                        color = Muted, fontSize = 11.sp, letterSpacing = 1.2.sp, fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.padding(top = 6.dp),
-                    )
+                // a month header when the month changes; each card carries its own date
+                val month = kotlinx.datetime.LocalDate.fromEpochDays(day.toInt()).let {
+                    "${it.month.name} ${it.year}"
+                }
+                if (month != lastMonth) {
+                    lastMonth = month
+                    key("month-$month") {
+                        Text(
+                            month, color = Muted, fontSize = 11.sp, letterSpacing = 1.4.sp, fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(top = 10.dp),
+                        )
+                    }
                 }
                 dayEntries.forEach { entry ->
                     key(entry.id) {
@@ -631,97 +638,45 @@ private fun JournalOverview(
         JournalCollection("All pages", entries.size, Icons.Outlined.AutoStories, ink),
     )
     val today = remember { today() }
-    Column(Modifier.padding(top = 18.dp)) {
-        /*
-         * The hero carries the artwork and the day, not a flat violet block.
-         *
-         * It also asks a different question each day rather than the same one
-         * forever - a journal that greets you identically on day one and day
-         * two hundred is a form, and the point of the question is that it is
-         * worth answering today.
-         */
-        Box(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp))
-                .background(Pk.DeepDark).clickable(onClick = onWrite),
-        ) {
-            Image(
-                painterResource(Res.drawable.today_manuscript_hero),
-                contentDescription = null,
-                modifier = Modifier.matchParentSize(),
-                contentScale = ContentScale.Crop,
-            )
-            Box(Modifier.matchParentSize().background(Pk.DeepDark.copy(alpha = .62f)))
-            Column(Modifier.padding(24.dp)) {
-                Text(
-                    "TODAY" + "’" + "S JOURNAL",
-                    color = Color.White.copy(alpha = .72f), fontFamily = UtilitySans,
-                    fontWeight = FontWeight.Bold, fontSize = 10.sp, letterSpacing = 1.5.sp,
-                )
-                Text(
-                    today.format("EEE, MMM d"),
-                    Modifier.padding(top = 4.dp),
-                    color = Color.White.copy(alpha = .60f), fontFamily = UtilitySans, fontSize = 11.5.sp,
-                )
+    Column(Modifier.padding(top = 10.dp)) {
+        /* Like Day One, the journal opens on the pages themselves. The day's
+           question no longer sits here as a card with four tiles under it: it
+           waits inside the editor as the first line's hint, and every tool -
+           photo, voice, template, prompt - is in the editor's toolbar, one tap
+           from the + below. A new journal gets one quiet line, not a form. */
+        if (entries.isEmpty()) {
+            Column(Modifier.fillMaxWidth().padding(top = 70.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
                     HOME_QUESTIONS[(today.toEpochDays().toLong()).mod(HOME_QUESTIONS.size.toLong()).toInt()],
-                    color = Color.White, fontFamily = DisplaySerif, fontWeight = FontWeight.Bold,
-                    fontSize = 28.sp, lineHeight = 34.sp, modifier = Modifier.padding(top = 14.dp),
+                    color = ink, fontFamily = DisplaySerif, fontWeight = FontWeight.SemiBold,
+                    fontSize = 26.sp, lineHeight = 32.sp, textAlign = TextAlign.Center,
+                    modifier = Modifier.clickable(onClick = onWrite).padding(horizontal = 10.dp),
                 )
-                /* The + at the foot of the screen writes a page; a second button here
-                   saying the same thing was one control too many. The card still opens
-                   a page when tapped. */
+                Text(
+                    "Tap + to write your first page.",
+                    Modifier.padding(top = 12.dp), color = muted, fontFamily = UtilitySans, fontSize = 14.sp,
+                )
             }
-        }
-
-        /* Quick entry points stay intentionally limited to four: capture a
-           thought, attach a photo, open a guided template, or choose a prompt. */
-        /* Four ways in. Each opens the page already doing the thing it names -
-           the picker open, the dictation notice up, today's verse attached -
-           because three buttons that all land on the same blank page are three
-           of the same button. */
-        Row(
-            Modifier.fillMaxWidth().padding(top = 14.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            listOf(
-                Triple("Voice", Icons.Outlined.Mic, "voice"),
-                Triple("Photo", Icons.Outlined.Image, "media"),
-                Triple("Template", Icons.Outlined.AutoStories, "template"),
-                Triple("Prompt", Icons.Outlined.Lightbulb, "prompt"),
-            ).forEach { (label, icon, key) ->
-                Column(
-                    Modifier.weight(1f).clip(RoundedCornerShape(18.dp))
-                        .background(violet.copy(alpha = .07f))
-                        .clickable { onQuickStart(key) }
-                        .padding(vertical = 14.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    Icon(icon, null, tint = violet, modifier = Modifier.size(21.dp))
-                    Text(
-                        label, Modifier.padding(top = 7.dp), color = ink,
-                        fontFamily = UtilitySans, fontSize = 11.sp, fontWeight = FontWeight.Medium,
-                    )
-                }
-            }
+            return@Column
         }
         /* Three tiles reading 0, 0 and 0 on a new journal were the loudest
            thing on the page and said nothing. They appear once there is a page
            to count. */
-        if (entries.isNotEmpty()) Row(Modifier.fillMaxWidth().padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Surface(Modifier.weight(1f), shape = RoundedCornerShape(18.dp), color = Color.White, border = BorderStroke(1.dp, violet.copy(alpha = .10f))) {
-                Column(Modifier.padding(16.dp)) { Text(entries.size.toString(), color = ink, fontFamily = DisplaySerif, fontWeight = FontWeight.Bold, fontSize = 24.sp); Text("Pages", color = muted, fontSize = 13.sp, fontWeight = FontWeight.Bold) }
-            }
-            Surface(Modifier.weight(1f), shape = RoundedCornerShape(18.dp), color = Color.White, border = BorderStroke(1.dp, violet.copy(alpha = .10f))) {
-                Column(Modifier.padding(16.dp)) { Text(streak.toString(), color = ink, fontFamily = DisplaySerif, fontWeight = FontWeight.Bold, fontSize = 24.sp); Text("Days writing", color = muted, fontSize = 13.sp, fontWeight = FontWeight.Bold) }
-            }
-            Surface(Modifier.weight(1f), shape = RoundedCornerShape(18.dp), color = Color.White, border = BorderStroke(1.dp, violet.copy(alpha = .10f))) {
-                Column(Modifier.padding(16.dp)) { Text(entries.count { it.favorite }.toString(), color = ink, fontFamily = DisplaySerif, fontWeight = FontWeight.Bold, fontSize = 24.sp); Text("Favourites", color = muted, fontSize = 13.sp, fontWeight = FontWeight.Bold) }
-            }
-        }
+        Text(
+            buildString {
+                append("${entries.size} ${if (entries.size == 1) "page" else "pages"}")
+                append("  ·  $streak ${if (streak == 1) "day" else "days"} writing")
+                val fav = entries.count { it.favorite }
+                if (fav > 0) append("  ·  $fav ${if (fav == 1) "favourite" else "favourites"}")
+            },
+            color = muted, fontFamily = UtilitySans, fontSize = 13.sp, fontWeight = FontWeight.Medium,
+        )
 
         /* A shelf of collections that all read "0 pages" is a table of contents
            for a book nobody has written yet. Each appears when it has a page. */
-        val filled = collections.filter { it.count > 0 }
+        // "All pages" alone says nothing the list below does not; the shelf
+        // appears once a real collection (Prayers, Answered...) has a page
+        val filled = collections.filter { it.count > 0 }.takeIf { list -> list.any { it.title != "All pages" } }.orEmpty()
         if (filled.isNotEmpty()) Text("Your prayers", color = ink, fontFamily = UtilitySans, fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.padding(top = 25.dp, bottom = 11.dp))
         if (filled.isNotEmpty()) Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             filled.forEach { item ->
@@ -737,15 +692,6 @@ private fun JournalOverview(
             }
         }
 
-        latest?.let { entry ->
-            Text("Continue writing", color = ink, fontFamily = UtilitySans, fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.padding(top = 25.dp, bottom = 11.dp))
-            Surface(Modifier.fillMaxWidth().clickable { onOpen(entry) }, shape = RoundedCornerShape(22.dp), color = Color.White, border = BorderStroke(1.dp, violet.copy(alpha = .12f))) {
-                Column(Modifier.padding(18.dp)) {
-                    Text(entry.title.ifBlank { "Your latest page" }, color = ink, fontFamily = DisplaySerif, fontWeight = FontWeight.Bold, fontSize = 19.sp)
-                    Text(entry.body, color = muted, fontFamily = BookSerif, fontSize = 13.sp, lineHeight = 20.sp, maxLines = 2, modifier = Modifier.padding(top = 6.dp))
-                }
-            }
-        }
         memory?.let { entry ->
             Text("On this day", color = ink, fontFamily = UtilitySans, fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.padding(top = 25.dp, bottom = 11.dp))
             Surface(Modifier.fillMaxWidth().clickable { onOpen(entry) }, shape = RoundedCornerShape(22.dp), color = ink) {
@@ -994,7 +940,14 @@ private fun EntryCard(entry: JournalEntry, conceal: Boolean = false, onAnswer: (
         border = BorderStroke(1.dp, if (answered) Gold.copy(alpha = .35f) else Hairline),
         shadowElevation = 2.dp,
     ) {
-        Column(Modifier.fillMaxWidth().padding(16.dp)) {
+        Row(Modifier.fillMaxWidth().padding(start = 14.dp, top = 16.dp, bottom = 16.dp, end = 16.dp)) {
+        // the day, as Day One sets it: weekday small, date large
+        val date = remember(entry.entryDay) { kotlinx.datetime.LocalDate.fromEpochDays(entry.entryDay.toInt()) }
+        Column(Modifier.width(46.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(date.dayOfWeek.name.take(3), color = Pk.Oxblood, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+            Text(date.dayOfMonth.toString(), color = Ink, fontFamily = DisplaySerif, fontWeight = FontWeight.Bold, fontSize = 26.sp)
+        }
+        Column(Modifier.weight(1f).padding(start = 8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(7.dp).background(if (answered) Gold else Color(0xFF8A7350), CircleShape))
                 Spacer(Modifier.width(9.dp))
@@ -1011,11 +964,24 @@ private fun EntryCard(entry: JournalEntry, conceal: Boolean = false, onAnswer: (
                     color = Muted, fontSize = 10.sp,
                 )
             }
-            if (entry.title.isNotBlank() && !conceal) Text(entry.title, fontFamily = BookSerif, fontSize = 19.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 10.dp))
-            Text(if (conceal) "Private entry · Tap to open" else entry.body, color = if (conceal) Muted else Ink, fontFamily = BookSerif, fontSize = 15.5.sp, lineHeight = 23.sp, maxLines = 5, modifier = Modifier.padding(top = 10.dp))
-            if (entry.media.isNotEmpty()) {
-                Surface(shape = RoundedCornerShape(12.dp), color = Night.copy(alpha = .06f), modifier = Modifier.fillMaxWidth().padding(top = 10.dp)) {
-                    Text("▣  ${entry.media.size} ${if (entry.media.size == 1) "memory" else "memories"} attached", color = InkSoft, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(11.dp))
+            Row(Modifier.padding(top = 8.dp)) {
+                Column(Modifier.weight(1f)) {
+                    if (entry.title.isNotBlank() && !conceal) Text(entry.title, color = Ink, fontFamily = BookSerif, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, maxLines = 2)
+                    Text(if (conceal) "Private entry · Tap to open" else entry.body, color = if (conceal) Muted else Ink, fontFamily = BookSerif, fontSize = 15.sp, lineHeight = 22.sp, maxLines = 4, modifier = Modifier.padding(top = 4.dp))
+                }
+                // the first photo, small, the way Day One shows a page with a picture
+                if (entry.media.isNotEmpty() && !conceal) {
+                    var thumb by remember(entry.media.first()) { mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null) }
+                    LaunchedEffect(entry.media.first()) {
+                        thumb = runCatching { com.prayerkey.manna.ui.platform.loadThumbnail(context, entry.media.first(), 240) }.getOrNull()
+                    }
+                    thumb?.let {
+                        androidx.compose.foundation.Image(
+                            it, null,
+                            Modifier.padding(start = 10.dp).size(72.dp).clip(RoundedCornerShape(12.dp)),
+                            contentScale = ContentScale.Crop,
+                        )
+                    }
                 }
             }
             if (entry.tags.isNotEmpty() || entry.location.isNotBlank() || entry.weather.isNotBlank()) {
@@ -1069,6 +1035,7 @@ private fun EntryCard(entry: JournalEntry, conceal: Boolean = false, onAnswer: (
                     Text("Next: ${entry.nextAction}", color = InkSoft, fontSize = 11.5.sp, lineHeight = 17.sp, modifier = Modifier.padding(top = 8.dp))
                 }
             }
+        }
         }
     }
 }
@@ -1222,7 +1189,7 @@ private fun WordList(words: List<SavedWord>, canAnswer: Boolean, onAnswer: (Save
  * feelings in general - which is the difference between this and every other
  * journal that asks how your day was.
  */
-private val HOME_QUESTIONS = listOf(
+internal val HOME_QUESTIONS = listOf(
     "What is on your heart today?",
     "Where did you see God this week?",
     "What are you asking Him for?",

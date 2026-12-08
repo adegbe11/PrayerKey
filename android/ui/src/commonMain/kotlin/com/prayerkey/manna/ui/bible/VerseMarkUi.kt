@@ -1,6 +1,9 @@
 package com.prayerkey.manna.ui.bible
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -159,7 +162,7 @@ fun MarkStrip(ref: String, text: String, modifier: Modifier = Modifier) {
                 minLines = 3, shape = RoundedCornerShape(18.dp),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = Violet, unfocusedBorderColor = Color(0x22000000),
-                    focusedContainerColor = Color.White, unfocusedContainerColor = Color.White,
+                    focusedTextColor = androidx.compose.ui.graphics.Color(0xFF1D1D1F), unfocusedTextColor = androidx.compose.ui.graphics.Color(0xFF1D1D1F), focusedPlaceholderColor = androidx.compose.ui.graphics.Color(0xFF6E6E73), unfocusedPlaceholderColor = androidx.compose.ui.graphics.Color(0xFF6E6E73), cursorColor = androidx.compose.ui.graphics.Color(0xFF6200ED), focusedContainerColor = Color.White, unfocusedContainerColor = Color.White,
                 ),
             )
             Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.End) {
@@ -228,7 +231,7 @@ fun MarkSheet(ref: String, text: String, onDismiss: () -> Unit) {
     var relatedOpen by remember { mutableStateOf(false) }
 
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = Color(0xFFF7F4FC)) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 22.dp).padding(bottom = 34.dp)) {
+        Column(Modifier.fillMaxWidth().imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 22.dp).padding(bottom = 34.dp)) {
             Text(ref, fontFamily = DisplaySerif, fontWeight = FontWeight.SemiBold, fontSize = 26.sp, color = Ink)
             Text(
                 text,

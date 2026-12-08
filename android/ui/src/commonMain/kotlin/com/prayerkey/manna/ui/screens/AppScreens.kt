@@ -1233,7 +1233,7 @@ fun ProfileScreen(
             Text("You", fontFamily = DisplaySerif, fontWeight = FontWeight.Bold, fontSize = 31.sp, color = Pk.Charcoal)
         }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 22.dp).padding(bottom = Pk.NavClearance)) {
-        OutlinedTextField(prefs.name, { onUpdate(prefs.copy(name = it)) }, placeholder = { Text("Your name") }, singleLine = true, modifier = Modifier.fillMaxWidth().padding(top = 8.dp), shape = RoundedCornerShape(18.dp), colors = OutlinedTextFieldDefaults.colors(focusedContainerColor = Color.White, unfocusedContainerColor = Color.White, focusedBorderColor = Pk.Oxblood, unfocusedBorderColor = Pk.Hair))
+        OutlinedTextField(prefs.name, { onUpdate(prefs.copy(name = it)) }, placeholder = { Text("Your name") }, singleLine = true, modifier = Modifier.fillMaxWidth().padding(top = 8.dp), shape = RoundedCornerShape(18.dp), colors = OutlinedTextFieldDefaults.colors(focusedTextColor = androidx.compose.ui.graphics.Color(0xFF1D1D1F), unfocusedTextColor = androidx.compose.ui.graphics.Color(0xFF1D1D1F), focusedPlaceholderColor = androidx.compose.ui.graphics.Color(0xFF6E6E73), unfocusedPlaceholderColor = androidx.compose.ui.graphics.Color(0xFF6E6E73), cursorColor = androidx.compose.ui.graphics.Color(0xFF6200ED), focusedContainerColor = Color.White, unfocusedContainerColor = Color.White, focusedBorderColor = Pk.Oxblood, unfocusedBorderColor = Pk.Hair))
         Box(Modifier.fillMaxWidth().padding(vertical = 18.dp).clip(Corners.card).background(NightFill).border(0.7.dp, Pk.GoldLight.copy(alpha = .28f), Corners.card)) {
             Row(Modifier.padding(24.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) { Text(streak.toString(), color = Color.White, fontFamily = BookSerif, fontSize = 48.sp); Text(if (streak == 1) "day with God" else "days with God", color = Color.White.copy(.7f)) }
@@ -1373,7 +1373,7 @@ private fun ScreenFrame(title: String, subtitle: String, content: @Composable Co
 @Composable
 private fun fieldColors() = OutlinedTextFieldDefaults.colors(
     focusedBorderColor = Electric, unfocusedBorderColor = Color.Transparent,
-    focusedContainerColor = AppleGray, unfocusedContainerColor = AppleGray,
+    focusedTextColor = Ink, unfocusedTextColor = Ink, focusedPlaceholderColor = Muted, unfocusedPlaceholderColor = Muted, focusedContainerColor = AppleGray, unfocusedContainerColor = AppleGray,
 )
 
 /**
@@ -1391,7 +1391,8 @@ private fun ThemeSetting(prefs: UserPrefs, onUpdate: (UserPrefs) -> Unit) {
     Column(Modifier.padding(top = 20.dp)) {
         Text(
             "Theme",
-            color = cs.onBackground.copy(alpha = .5f), fontSize = 9.5.sp,
+            // this page is always light paper, so its text is always dark ink
+            color = Pk.Muted, fontSize = 9.5.sp,
             letterSpacing = 1.6.sp, fontWeight = FontWeight.Bold,
         )
         Row(
@@ -1431,7 +1432,7 @@ private fun ThemeSetting(prefs: UserPrefs, onUpdate: (UserPrefs) -> Unit) {
                     }
                     Text(
                         theme.name,
-                        color = if (chosen) theme.accent else cs.onBackground.copy(alpha = .7f),
+                        color = if (chosen) theme.accent else Pk.Charcoal.copy(alpha = .75f),
                         fontSize = 10.sp, fontWeight = FontWeight.SemiBold,
                         modifier = Modifier.padding(top = 7.dp),
                     )

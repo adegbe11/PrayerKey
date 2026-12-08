@@ -215,7 +215,7 @@ fun VerseStudyScreen(ref: String, text: String, onClose: () -> Unit) {
                 textStyle = androidx.compose.ui.text.TextStyle(fontFamily = DisplaySerif, fontStyle = FontStyle.Italic, fontSize = 17.sp, lineHeight = 24.sp, color = Pk.Charcoal),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = StudyViolet, unfocusedBorderColor = if (mark?.note.isNullOrBlank()) Pk.Hair else StudyWash,
-                    focusedContainerColor = Color.White, unfocusedContainerColor = Color.White,
+                    focusedTextColor = androidx.compose.ui.graphics.Color(0xFF1D1D1F), unfocusedTextColor = androidx.compose.ui.graphics.Color(0xFF1D1D1F), focusedPlaceholderColor = androidx.compose.ui.graphics.Color(0xFF6E6E73), unfocusedPlaceholderColor = androidx.compose.ui.graphics.Color(0xFF6E6E73), cursorColor = androidx.compose.ui.graphics.Color(0xFF6200ED), focusedContainerColor = Color.White, unfocusedContainerColor = Color.White,
                 ),
             )
             Spacer(Modifier.height(48.dp))
@@ -274,7 +274,7 @@ fun VerseStudyPrayScreen(ref: String, text: String, onClose: () -> Unit) {
                 textStyle = androidx.compose.ui.text.TextStyle(fontFamily = DisplaySerif, fontSize = 19.sp, lineHeight = 29.sp, color = Pk.Charcoal),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = StudyViolet, unfocusedBorderColor = Color.Transparent,
-                    focusedContainerColor = Color.White, unfocusedContainerColor = Color.White,
+                    focusedTextColor = androidx.compose.ui.graphics.Color(0xFF1D1D1F), unfocusedTextColor = androidx.compose.ui.graphics.Color(0xFF1D1D1F), focusedPlaceholderColor = androidx.compose.ui.graphics.Color(0xFF6E6E73), unfocusedPlaceholderColor = androidx.compose.ui.graphics.Color(0xFF6E6E73), cursorColor = androidx.compose.ui.graphics.Color(0xFF6200ED), focusedContainerColor = Color.White, unfocusedContainerColor = Color.White,
                 ),
             )
             Row(Modifier.fillMaxWidth().padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {

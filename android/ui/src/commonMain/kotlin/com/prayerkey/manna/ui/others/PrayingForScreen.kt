@@ -1,6 +1,9 @@
 package com.prayerkey.manna.ui.others
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -300,7 +303,7 @@ private fun AnsweredCard(p: PrayerPerson, onReopen: () -> Unit) {
 @Composable
 private fun sheetField() = OutlinedTextFieldDefaults.colors(
     focusedBorderColor = Violet, unfocusedBorderColor = Color(0x22000000),
-    focusedContainerColor = Color.White, unfocusedContainerColor = Color.White,
+    focusedTextColor = androidx.compose.ui.graphics.Color(0xFF1D1D1F), unfocusedTextColor = androidx.compose.ui.graphics.Color(0xFF1D1D1F), focusedPlaceholderColor = androidx.compose.ui.graphics.Color(0xFF6E6E73), unfocusedPlaceholderColor = androidx.compose.ui.graphics.Color(0xFF6E6E73), cursorColor = androidx.compose.ui.graphics.Color(0xFF6200ED), focusedContainerColor = Color.White, unfocusedContainerColor = Color.White,
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -310,7 +313,7 @@ private fun PersonSheet(p: PrayerPerson?, onDismiss: () -> Unit, onSave: (String
     var request by remember { mutableStateOf(p?.request.orEmpty()) }
     var family by remember { mutableStateOf(p?.family ?: false) }
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = Color(0xFFF7F4FC)) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 22.dp).padding(bottom = 30.dp)) {
+        Column(Modifier.fillMaxWidth().imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 22.dp).padding(bottom = 30.dp)) {
             Text(if (p == null) "Who are you praying for?" else "Edit", fontFamily = DisplaySerif, fontWeight = FontWeight.SemiBold, fontSize = 24.sp, color = Ink)
             OutlinedTextField(
                 name, { name = it }, Modifier.fillMaxWidth().padding(top = 16.dp),
@@ -343,7 +346,7 @@ private fun PersonSheet(p: PrayerPerson?, onDismiss: () -> Unit, onSave: (String
 private fun AnswerSheet(p: PrayerPerson, onDismiss: () -> Unit, onSave: (String) -> Unit) {
     var note by remember { mutableStateOf("") }
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = Color(0xFFF7F4FC)) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 22.dp).padding(bottom = 30.dp)) {
+        Column(Modifier.fillMaxWidth().imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 22.dp).padding(bottom = 30.dp)) {
             Text("God answered", fontFamily = DisplaySerif, fontWeight = FontWeight.SemiBold, fontSize = 26.sp, color = Ink)
             Text("What happened for ${p.name}? Write it down so it is remembered.", Modifier.padding(top = 4.dp), fontFamily = UtilitySans, fontSize = 14.sp, color = Muted)
             OutlinedTextField(
