@@ -1,5 +1,7 @@
 package com.prayerkey.manna.ui.screens
 
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.text.style.TextOverflow
 import com.prayerkey.manna.platform.localDateOfEpochDay
 import com.prayerkey.manna.platform.withDayOfMonth
 import com.prayerkey.manna.ui.platform.openAttachment
@@ -125,7 +127,7 @@ private fun moodLabel(raw: String): String = MOODS.firstOrNull { it.key == raw }
 }
 
 private enum class JournalTab { Journey, Practices, Saved, Answered }
-private enum class JourneyView(val label: String) { Entries("Entries"), Calendar("Calendar"), Memories("Memories") }
+private enum class JourneyView(val label: String) { Entries("List"), Calendar("Calendar"), Media("Media"), Memories("Memories") }
 
 @Composable
 fun JournalScreen(
@@ -203,6 +205,16 @@ fun JournalScreen(
     }
 
     Box(Modifier.fillMaxSize().background(dayWash())) {
+        /* Day One opens on the journal's own colour: a band with the
+           journal's name, and the pages on a sheet that rises over it. */
+        if (tab == JournalTab.Journey) Column(
+            Modifier.fillMaxWidth().background(
+                Brush.verticalGradient(listOf(Color(0xFF7B2CFF), Color(0xFF6200ED), Color(0xFF4A0BB8))),
+            ),
+        ) {
+            Spacer(Modifier.statusBarsPadding())
+            Spacer(Modifier.height(168.dp))
+        }
         /* An empty journal is the whole screen, edge to edge — the sky the
            user chose, with the header floating on top of it. Rendering it
            inside the padded column left a white band under the title and
@@ -214,17 +226,29 @@ fun JournalScreen(
         val emptyJourney = false
 
         // below the status bar: the title was drawn under the clock
-        Column(Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = 22.dp).padding(top = 16.dp)) {
+        Column(Modifier.fillMaxSize().statusBarsPadding().padding(top = 16.dp)) {
             // Home is bare now, so Settings lives here — the one screen
             // that is already about the user rather than today's word.
             /* Over the full-bleed welcome sky the chrome has to switch to
                the theme's ink, or a dark title sits on a dark sky. */
-            val headerInk = if (emptyJourney) MaterialTheme.colorScheme.onBackground else Ink
-            val headerMuted = if (emptyJourney) MaterialTheme.colorScheme.onBackground.copy(alpha = .55f) else Muted
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            val onBand = tab == JournalTab.Journey
+            val headerInk = if (onBand) Color.White else Ink
+            val headerMuted = if (onBand) Color.White.copy(alpha = .85f) else Muted
+            Row(Modifier.fillMaxWidth().padding(horizontal = 22.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (tab != JournalTab.Journey) IconButton(onClick = { tab = JournalTab.Journey }) { Icon(Icons.Outlined.ArrowBack, "Back to journal") }
                 Column(Modifier.weight(1f)) {
-                    Text(when (tab) { JournalTab.Journey -> "Journal"; JournalTab.Practices -> "Practices"; JournalTab.Saved -> "Saved words"; JournalTab.Answered -> "Answered prayers" }, fontFamily = DisplaySerif, fontWeight = FontWeight.Bold, fontSize = 32.sp, color = headerInk)
+                    Text(when (tab) { JournalTab.Journey -> "My Journal"; JournalTab.Practices -> "Practices"; JournalTab.Saved -> "Saved words"; JournalTab.Answered -> "Answered prayers" }, fontFamily = DisplaySerif, fontWeight = FontWeight.Bold, fontSize = 32.sp, color = headerInk)
+                    if (onBand) Text(
+                        buildString {
+                            append(today().year)
+                            if (entries.isNotEmpty()) {
+                                append("  ·  ${entries.size} ${if (entries.size == 1) "page" else "pages"}")
+                                append("  ·  $journalStreak ${if (journalStreak == 1) "day" else "days"} writing")
+                            }
+                        },
+                        color = Color.White.copy(alpha = .78f), fontFamily = UtilitySans, fontSize = 13.sp,
+                        modifier = Modifier.padding(top = 2.dp),
+                    )
                 }
                 if (tab == JournalTab.Journey) Box {
                     IconButton(onClick = { libraryOpen = true }) { Icon(Icons.Outlined.MoreHoriz, "Open journal library", tint = headerMuted) }
@@ -243,7 +267,11 @@ fun JournalScreen(
                 JourneyInsights.build(entries, sermonNotes, prayers, words)
             }
             when (tab) {
-                JournalTab.Journey -> JournalTimeline(
+                JournalTab.Journey -> Box(
+                    Modifier.padding(top = 22.dp).fillMaxSize()
+                        .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
+                        .background(Pk.Cream),
+                ) { JournalTimeline(
                     entries = entries, streak = journalStreak, query = query,
                     onQuery = { query = it }, onEdit = { viewing = it },
                     onAnswer = { reviewingPrayer = it },
@@ -256,14 +284,14 @@ fun JournalScreen(
                     },
                     insight = journeyInsight,
                     concealPreviews = concealPreviews,
-                )
-                JournalTab.Practices -> FormationScreen(formation, onUpdateFormation, onAdd2)
-                JournalTab.Saved -> WordList(words.filter { it.answeredAt == null }, canAnswer = true) { answering = it }
-                JournalTab.Answered -> AnsweredList(
+                ) }
+                JournalTab.Practices -> Box(Modifier.padding(horizontal = 22.dp)) { FormationScreen(formation, onUpdateFormation, onAdd2) }
+                JournalTab.Saved -> Box(Modifier.padding(horizontal = 22.dp)) { WordList(words.filter { it.answeredAt == null }, canAnswer = true) { answering = it } }
+                JournalTab.Answered -> Box(Modifier.padding(horizontal = 22.dp)) { AnsweredList(
                     entries = entries.filter { it.answeredAt != null },
                     words = words.filter { it.answeredAt != null },
                     onEdit = { editing = it },
-                )
+                ) }
             }
         }
 
@@ -273,22 +301,16 @@ fun JournalScreen(
                place. Pulsing rings made the action look promotional and
                introduced the neon language this app deliberately avoids. */
             val accent = MaterialTheme.colorScheme.primary
-            Box(
-                Modifier.align(Alignment.BottomCenter).padding(bottom = 26.dp),
-                contentAlignment = Alignment.Center,
+            Row(
+                Modifier.align(Alignment.BottomEnd).padding(end = 20.dp, bottom = 26.dp)
+                    .shadow(6.dp, RoundedCornerShape(20.dp), spotColor = Color.Black.copy(alpha = .18f))
+                    .clip(RoundedCornerShape(20.dp)).background(Color(0xFF6200ED))
+                    .clickable { chosen = null; writing = true }
+                    .padding(start = 18.dp, end = 22.dp, top = 15.dp, bottom = 15.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Box(
-                    Modifier.size(58.dp)
-                        .shadow(5.dp, CircleShape, spotColor = Color.Black.copy(alpha = .16f))
-                        .clip(CircleShape).background(accent)
-                        .clickable { chosen = null; writing = true },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        Icons.Outlined.Add, "Write an entry",
-                        tint = MaterialTheme.colorScheme.surface, modifier = Modifier.size(28.dp),
-                    )
-                }
+                Icon(Icons.Outlined.Add, "Write an entry", tint = Color.White, modifier = Modifier.size(22.dp))
+                Text("New entry", Modifier.padding(start = 8.dp), color = Color.White, fontFamily = UtilitySans, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
             }
         }
     }
@@ -514,7 +536,7 @@ private fun JournalTimeline(
     /* One scroll for the whole page. The overview used to sit above a list
        with its own scroll, filled the screen, and left the list no height at
        all: nothing under Continue writing could be reached. */
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = Space.dock)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp).padding(bottom = Space.dock)) {
         /* An empty journal should be an invitation, not a dashboard. No
            stats, no filters, no search until there is something to count,
            sort or find — just the line that makes someone want to write. */
@@ -554,12 +576,16 @@ private fun JournalTimeline(
                 .bringIntoViewRequester(listTop),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Surface(shape = RoundedCornerShape(16.dp), color = AppleGray, modifier = Modifier.weight(1f)) {
-                Row(Modifier.padding(4.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-                    JourneyView.entries.forEach { option ->
-                        Surface(onClick = { view = option; searchOpen = false }, shape = RoundedCornerShape(12.dp), color = if (view == option) Color.White else Color.Transparent, shadowElevation = if (view == option) 2.dp else 0.dp, modifier = Modifier.weight(1f)) {
-                            Text(option.label, color = if (view == option) Ink else Muted, fontSize = 12.sp, fontWeight = if (view == option) FontWeight.SemiBold else FontWeight.Normal, textAlign = TextAlign.Center, modifier = Modifier.padding(vertical = 10.dp))
-                        }
+            // Day One's tabs: plain words, the chosen one underlined
+            Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                JourneyView.entries.forEach { option ->
+                    val on = view == option
+                    Column(
+                        Modifier.clickable { view = option; searchOpen = false }.padding(vertical = 8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Text(option.label, color = if (on) Pk.Oxblood else Muted, fontSize = 14.sp, fontWeight = if (on) FontWeight.SemiBold else FontWeight.Medium)
+                        Box(Modifier.padding(top = 6.dp).width(26.dp).height(2.5.dp).clip(RoundedCornerShape(2.dp)).background(if (on) Pk.Oxblood else Color.Transparent))
                     }
                 }
             }
@@ -587,7 +613,7 @@ private fun JournalTimeline(
         when (view) {
         JourneyView.Entries -> Column(
             Modifier.padding(top = Space.block),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             var lastMonth = ""
             grouped.forEach { (day, dayEntries) ->
@@ -599,8 +625,9 @@ private fun JournalTimeline(
                     lastMonth = month
                     key("month-$month") {
                         Text(
-                            month, color = Muted, fontSize = 11.sp, letterSpacing = 1.4.sp, fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(top = 10.dp),
+                            month.lowercase().replaceFirstChar { it.uppercase() },
+                            color = Ink, fontFamily = UtilitySans, fontSize = 20.sp, fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.padding(top = 10.dp, bottom = 2.dp),
                         )
                     }
                 }
@@ -612,6 +639,7 @@ private fun JournalTimeline(
             }
         }
         JourneyView.Calendar -> JournalCalendar(entries, concealPreviews, onEdit)
+        JourneyView.Media -> JournalMedia(entries, onEdit)
         JourneyView.Memories -> JournalMemories(entries, memory, insight, concealPreviews, onEdit, onAnswer)
         }
     }
@@ -662,16 +690,6 @@ private fun JournalOverview(
         /* Three tiles reading 0, 0 and 0 on a new journal were the loudest
            thing on the page and said nothing. They appear once there is a page
            to count. */
-        Text(
-            buildString {
-                append("${entries.size} ${if (entries.size == 1) "page" else "pages"}")
-                append("  ·  $streak ${if (streak == 1) "day" else "days"} writing")
-                val fav = entries.count { it.favorite }
-                if (fav > 0) append("  ·  $fav ${if (fav == 1) "favourite" else "favourites"}")
-            },
-            color = muted, fontFamily = UtilitySans, fontSize = 13.sp, fontWeight = FontWeight.Medium,
-        )
-
         /* A shelf of collections that all read "0 pages" is a table of contents
            for a book nobody has written yet. Each appears when it has a page. */
         // "All pages" alone says nothing the list below does not; the shelf
@@ -935,39 +953,35 @@ private fun EntryCard(entry: JournalEntry, conceal: Boolean = false, onAnswer: (
     Surface(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(22.dp),
-        color = Color.White,
-        border = BorderStroke(1.dp, if (answered) Gold.copy(alpha = .35f) else Hairline),
-        shadowElevation = 2.dp,
+        shape = RoundedCornerShape(18.dp),
+        color = Color(0xFFEFEBF6),
+        border = if (answered) BorderStroke(1.dp, Gold.copy(alpha = .45f)) else null,
     ) {
-        Row(Modifier.fillMaxWidth().padding(start = 14.dp, top = 16.dp, bottom = 16.dp, end = 16.dp)) {
-        // the day, as Day One sets it: weekday small, date large
+        Row(Modifier.fillMaxWidth().padding(12.dp)) {
+        // the day in a small pill, as Day One sets it: weekday above the date
         val date = remember(entry.entryDay) { kotlinx.datetime.LocalDate.fromEpochDays(entry.entryDay.toInt()) }
-        Column(Modifier.width(46.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(date.dayOfWeek.name.take(3), color = Pk.Oxblood, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
-            Text(date.dayOfMonth.toString(), color = Ink, fontFamily = DisplaySerif, fontWeight = FontWeight.Bold, fontSize = 26.sp)
+        Column(
+            Modifier.width(48.dp).clip(RoundedCornerShape(14.dp)).background(Color.White).padding(vertical = 8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(date.dayOfWeek.name.take(3), color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = .8.sp)
+            Text(date.dayOfMonth.toString().padStart(2, '0'), color = Ink, fontFamily = UtilitySans, fontWeight = FontWeight.SemiBold, fontSize = 19.sp)
         }
         Column(Modifier.weight(1f).padding(start = 8.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(7.dp).background(if (answered) Gold else Color(0xFF8A7350), CircleShape))
-                Spacer(Modifier.width(9.dp))
-                Text(moodLabel(entry.mood), color = Muted, fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold, letterSpacing = .4.sp)
-                // where this page came from, so a moment traces back to itself
-                originGlyph(entry.source)?.let { glyph ->
-                    Spacer(Modifier.width(7.dp))
-                    Text(glyph, color = Muted, fontSize = 11.sp)
-                }
-                Spacer(Modifier.weight(1f))
-                if (entry.favorite) Text("★", color = Gold, fontSize = 13.sp, modifier = Modifier.padding(end = 7.dp))
-                Text(
-                    shortTime(entry.createdAt),
-                    color = Muted, fontSize = 10.sp,
-                )
-            }
-            Row(Modifier.padding(top = 8.dp)) {
+            Row {
                 Column(Modifier.weight(1f)) {
-                    if (entry.title.isNotBlank() && !conceal) Text(entry.title, color = Ink, fontFamily = BookSerif, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, maxLines = 2)
-                    Text(if (conceal) "Private entry · Tap to open" else entry.body, color = if (conceal) Muted else Ink, fontFamily = BookSerif, fontSize = 15.sp, lineHeight = 22.sp, maxLines = 4, modifier = Modifier.padding(top = 4.dp))
+                    if (entry.title.isNotBlank() && !conceal) Text(entry.title, color = Ink, fontFamily = UtilitySans, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(if (conceal) "Private entry · Tap to open" else entry.body, color = if (conceal) Muted else Ink.copy(alpha = .82f), fontFamily = UtilitySans, fontSize = 13.5.sp, lineHeight = 19.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 2.dp))
+                    Text(
+                        buildList {
+                            add(shortTime(entry.createdAt))
+                            if (entry.isPrayer) add(if (answered) "Answered" else "Prayer")
+                            if (entry.location.isNotBlank()) add(entry.location)
+                            if (entry.favorite) add("★")
+                        }.joinToString(" · "),
+                        color = Muted, fontFamily = UtilitySans, fontSize = 11.5.sp, maxLines = 1,
+                        modifier = Modifier.padding(top = 4.dp),
+                    )
                 }
                 // the first photo, small, the way Day One shows a page with a picture
                 if (entry.media.isNotEmpty() && !conceal) {
@@ -978,14 +992,14 @@ private fun EntryCard(entry: JournalEntry, conceal: Boolean = false, onAnswer: (
                     thumb?.let {
                         androidx.compose.foundation.Image(
                             it, null,
-                            Modifier.padding(start = 10.dp).size(72.dp).clip(RoundedCornerShape(12.dp)),
+                            Modifier.padding(start = 10.dp).size(64.dp).clip(RoundedCornerShape(10.dp)),
                             contentScale = ContentScale.Crop,
                         )
                     }
                 }
             }
             if (entry.tags.isNotEmpty() || entry.location.isNotBlank() || entry.weather.isNotBlank()) {
-                Text(buildList { addAll(entry.tags.map { "#$it" }); if (entry.location.isNotBlank()) add("⌖ ${entry.location}"); if (entry.weather.isNotBlank()) add(entry.weather) }.joinToString("  "), color = Muted, fontSize = 10.5.sp, modifier = Modifier.padding(top = 8.dp), maxLines = 2)
+                if (entry.tags.isNotEmpty()) Text(entry.tags.joinToString("  ") { "#$it" }, color = Pk.Oxblood, fontSize = 11.sp, modifier = Modifier.padding(top = 6.dp), maxLines = 1)
             }
             if (entry.gratitude.isNotBlank()) {
                 Text("Grateful for: ${entry.gratitude}", color = Color(0xFF257345), fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp))
@@ -1268,5 +1282,44 @@ private fun AttachmentView(value: String) {
     } else {
         // still loading: hold the space so the page does not jump
         Box(Modifier.fillMaxWidth().height(180.dp).clip(RoundedCornerShape(18.dp)).background(Hairline.copy(alpha = .4f)))
+    }
+}
+
+
+/** Day One's Media view: every photo in the journal as a grid, newest first. */
+@Composable
+private fun JournalMedia(entries: List<JournalEntry>, onOpen: (JournalEntry) -> Unit) {
+    val context = platformContext()
+    val shots = remember(entries) {
+        entries.sortedByDescending { it.createdAt }.flatMap { e -> e.media.map { e to it } }
+    }
+    if (shots.isEmpty()) {
+        Text(
+            "Photos you add to your pages will gather here.",
+            Modifier.fillMaxWidth().padding(top = 40.dp), color = Muted, fontFamily = UtilitySans,
+            fontSize = 14.sp, textAlign = TextAlign.Center,
+        )
+        return
+    }
+    Column(Modifier.padding(top = 14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        shots.chunked(3).forEach { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                row.forEach { (entry, address) ->
+                    var thumb by remember(address) { mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null) }
+                    LaunchedEffect(address) {
+                        thumb = runCatching { com.prayerkey.manna.ui.platform.loadThumbnail(context, address, 300) }.getOrNull()
+                    }
+                    Box(
+                        Modifier.weight(1f).aspectRatio(1f).clip(RoundedCornerShape(8.dp))
+                            .background(Color(0xFFEFEBF6)).clickable { onOpen(entry) },
+                    ) {
+                        thumb?.let {
+                            androidx.compose.foundation.Image(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                        }
+                    }
+                }
+                repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
+            }
+        }
     }
 }
