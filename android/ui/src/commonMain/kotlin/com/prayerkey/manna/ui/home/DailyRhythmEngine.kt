@@ -97,7 +97,7 @@ private fun CinematicDailyRhythmPage(
                     Column(Modifier.align(Alignment.BottomStart).padding(24.dp)) {
                         Text(date.format("EEEE, d MMMM"), fontFamily = UtilitySans, fontWeight = FontWeight.Bold, fontSize = 9.sp, letterSpacing = 1.4.sp, color = Pk.GoldLight)
                         Text(title, Modifier.padding(top = 8.dp), fontFamily = DisplaySerif, fontWeight = FontWeight.Bold, fontSize = 36.sp, lineHeight = 39.sp, color = Color.White)
-                        Text(reference, Modifier.padding(top = 12.dp), fontFamily = UtilitySans, fontWeight = FontWeight.Bold, fontSize = 11.sp, color = Color.White.copy(.82f))
+                        Text(com.prayerkey.manna.data.readableRef(reference), Modifier.padding(top = 12.dp), fontFamily = UtilitySans, fontWeight = FontWeight.Bold, fontSize = 11.sp, color = Color.White.copy(.82f))
                     }
                 }
                 Column(Modifier.fillMaxWidth().offset(y = (-20).dp).clip(RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp)).background(Pk.Cream).padding(horizontal = 24.dp, vertical = 28.dp)) {
@@ -197,7 +197,7 @@ private fun DailyRhythmPage(
 @Composable private fun ScriptureBlock(reference: String, text: String) {
     Surface(Modifier.fillMaxWidth().padding(top = 24.dp), shape = RoundedCornerShape(22.dp), color = Color.White, border = androidx.compose.foundation.BorderStroke(1.dp, Pk.Hair)) {
         Column(Modifier.padding(20.dp)) {
-            Text(reference, fontFamily = UtilitySans, fontWeight = FontWeight.Bold, fontSize = 9.sp, letterSpacing = 1.2.sp, color = Pk.Oxblood)
+            Text(com.prayerkey.manna.data.readableRef(reference), fontFamily = UtilitySans, fontWeight = FontWeight.Bold, fontSize = 9.sp, letterSpacing = 1.2.sp, color = Pk.Oxblood)
             Text(text, fontFamily = BookSerif, fontStyle = FontStyle.Italic, fontSize = 19.sp, lineHeight = 28.sp, color = Pk.Charcoal, modifier = Modifier.padding(top = 10.dp))
         }
     }

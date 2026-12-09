@@ -55,12 +55,12 @@ fun DailyPassageReader(passage: DailyPassage, onComplete: () -> Unit) {
                 LinearProgressIndicator(progress = { progress }, color = cs.primary, trackColor = cs.outlineVariant, modifier = Modifier.weight(1f).height(3.dp))
                 IconButton(onClick = onComplete, modifier = Modifier.padding(start = 12.dp)) { Icon(Icons.Outlined.Close, "Close") }
             }
-            Text(passage.reference, color = cs.onSurface, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 10.dp))
+            Text(com.prayerkey.manna.data.readableRef(passage.reference), color = cs.onSurface, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 10.dp))
 
             if (page == -1) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
                     Text(passage.title, color = cs.onSurface, fontSize = 28.sp, fontWeight = FontWeight.Bold)
-                    Text(passage.reference, color = cs.onSurface.copy(alpha = .58f), fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp))
+                    Text(com.prayerkey.manna.data.readableRef(passage.reference), color = cs.onSurface.copy(alpha = .58f), fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp))
                     Text(passage.introduction, color = cs.onSurface, fontSize = 20.sp, lineHeight = 31.sp, modifier = Modifier.padding(top = 28.dp))
                 }
             } else if (verses.isNotEmpty()) {

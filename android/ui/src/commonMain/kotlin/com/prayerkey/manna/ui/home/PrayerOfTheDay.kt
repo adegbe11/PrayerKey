@@ -120,7 +120,7 @@ fun PrayerOfTheDayCard(
             .clip(RoundedCornerShape(34.dp)).clickable(enabled = prayer != null, onClick = open)
     ) {
         Image(
-            painterResource(Res.drawable.prayerkey_hero_dawn), null,
+            com.prayerkey.manna.ui.theme.softPainter(Res.drawable.prayerkey_hero_dawn), null,
             Modifier.fillMaxSize().graphicsLayer {
                 val drift = (scrolled() * .34f).coerceAtMost(150f)
                 translationY = drift
@@ -158,7 +158,7 @@ fun PrayerOfTheDayCard(
                     fontFamily = DisplaySerif, fontStyle = FontStyle.Italic, fontSize = 16.sp, lineHeight = 23.sp,
                     color = Color.White.copy(alpha = .84f), maxLines = 2, overflow = TextOverflow.Ellipsis,
                 )
-                Text(prayer.ref, Modifier.padding(top = 10.dp), fontFamily = UtilitySans, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Pk.GoldLight)
+                Text(com.prayerkey.manna.data.readableRef(prayer.ref), Modifier.padding(top = 10.dp), fontFamily = UtilitySans, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Pk.GoldLight)
             }
             Row(Modifier.fillMaxWidth().padding(top = 18.dp), verticalAlignment = Alignment.CenterVertically) {
                 WeekDots(week, onDark = true)

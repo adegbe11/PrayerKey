@@ -75,7 +75,7 @@ fun PrayerPointsScreen(reference: String, onClose: () -> Unit) {
             ) {
                 Text("Today’s prayer battle", color = cs.primary, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                 Text("Stand firm. Pray the Word. Refuse fear.", color = cs.background, fontFamily = BookSerif, fontSize = 23.sp, lineHeight = 29.sp, modifier = Modifier.padding(top = 8.dp))
-                Text(reference, color = cs.primary, fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 12.dp))
+                Text(com.prayerkey.manna.data.readableRef(reference), color = cs.primary, fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 12.dp))
             }
             points.forEachIndexed { index, point ->
                 val done = index in checked

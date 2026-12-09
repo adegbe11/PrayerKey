@@ -125,7 +125,7 @@ fun DailyBibleSession(
     onProgress: (Int) -> Unit = {},
     onClose: () -> Unit,
 ) = PullSession(
-    title = reading.title,
+    title = com.prayerkey.manna.data.readableRef(reading.title),
     items = reading.pulls.map { PullItem("READ", it.text, it.reference) },
     headline = "Read.",
     closing = "You read the whole chapter.",

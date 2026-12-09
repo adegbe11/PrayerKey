@@ -636,7 +636,7 @@ private fun DayPage(
                 Icon(Icons.Outlined.MenuBook, null, tint = Color.White, modifier = Modifier.size(22.dp))
                 Column(Modifier.weight(1f).padding(start = 14.dp)) {
                     Text("Today's reading", color = Color.White.copy(alpha = .78f), fontFamily = UtilitySans, fontSize = 12.5.sp)
-                    Text(page.reference, color = Color.White, fontFamily = UtilitySans, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                    Text(com.prayerkey.manna.data.readableRef(page.reference), color = Color.White, fontFamily = UtilitySans, fontWeight = FontWeight.Bold, fontSize = 17.sp)
                 }
                 Icon(Icons.Outlined.ChevronRight, null, tint = Color.White, modifier = Modifier.size(22.dp))
             }
@@ -709,7 +709,7 @@ private fun Reader(page: PlanDay, onBack: () -> Unit) {
             )
         }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp)) {
-            Text(page.reference, color = Ink, fontFamily = DisplaySerif, fontWeight = FontWeight.Bold, fontSize = 26.sp)
+            Text(com.prayerkey.manna.data.readableRef(page.reference), color = Ink, fontFamily = DisplaySerif, fontWeight = FontWeight.Bold, fontSize = 26.sp)
             Text("KJV", Modifier.padding(top = 2.dp, bottom = 16.dp), color = Pk.Muted, fontFamily = UtilitySans, fontSize = 12.sp)
             if (verses.isEmpty()) {
                 Text("…", color = Pk.Muted, fontSize = 20.sp)

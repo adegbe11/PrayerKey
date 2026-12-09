@@ -316,7 +316,7 @@ private fun sceneForNow(): com.prayerkey.manna.ui.worlds.VerseWorld = when (com.
             prayer.verses.firstOrNull()?.let { (ref, verse) ->
                 Box(Modifier.padding(top = 18.dp).width(36.dp).height(2.dp).background(Pk.GoldLight))
                 Text(verse, Modifier.padding(top = 14.dp), color = Color.White.copy(.94f), fontFamily = BookSerif, fontStyle = FontStyle.Italic, fontSize = 17.sp, lineHeight = 25.sp)
-                Text(ref, Modifier.padding(top = 8.dp), color = Pk.GoldLight, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                Text(com.prayerkey.manna.data.readableRef(ref), Modifier.padding(top = 8.dp), color = Pk.GoldLight, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
             }
         }
     }

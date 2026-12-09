@@ -227,7 +227,7 @@ private fun SavedMarkRow(m: VerseMark, onClick: () -> Unit) {
         Box(Modifier.width(6.dp).fillMaxHeight().background(markColor(m) ?: SavedViolet))
         Column(Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(m.ref, fontFamily = UtilitySans, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = SavedViolet, modifier = Modifier.weight(1f))
+                Text(com.prayerkey.manna.data.readableRef(m.ref), fontFamily = UtilitySans, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = SavedViolet, modifier = Modifier.weight(1f))
                 if (m.bookmark) Icon(Icons.Filled.Bookmark, "Bookmarked", tint = SavedViolet, modifier = Modifier.size(16.dp))
             }
             Text(
@@ -254,7 +254,7 @@ private fun SavedCardRow(c: DiscoverSave, onClick: () -> Unit) {
             Text(c.body, Modifier.padding(top = 4.dp), fontFamily = UtilitySans, fontSize = 14.sp, lineHeight = 20.sp, color = Pk.Muted, maxLines = 2)
         }
         if (c.reference.isNotBlank()) {
-            Text(c.reference, Modifier.padding(top = 8.dp), fontFamily = UtilitySans, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = SavedViolet)
+            Text(com.prayerkey.manna.data.readableRef(c.reference), Modifier.padding(top = 8.dp), fontFamily = UtilitySans, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = SavedViolet)
         }
     }
 }

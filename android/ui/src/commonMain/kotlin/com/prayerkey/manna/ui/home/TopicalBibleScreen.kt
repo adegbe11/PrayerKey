@@ -157,7 +157,7 @@ fun TopicalBibleScreen(onClose: () -> Unit) {
         item { Text("${verses.size} VERSES ABOUT ${topic}", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Pk.GoldDeep, modifier = Modifier.padding(bottom = 5.dp)) }
         items(verses, key = { it.reference }) { verse ->
             Surface(shape = RoundedCornerShape(22.dp), color = Color.White, border = androidx.compose.foundation.BorderStroke(1.dp, Pk.Hair)) {
-                Column(Modifier.padding(20.dp)) { Text(verse.reference, color = Pk.Oxblood, fontWeight = FontWeight.Bold, fontSize = 13.sp); Text(verse.text, Modifier.padding(top = 11.dp), fontFamily = BookSerif, fontSize = 18.sp, lineHeight = 27.sp, color = Pk.Charcoal) }
+                Column(Modifier.padding(20.dp)) { Text(com.prayerkey.manna.data.readableRef(verse.reference), color = Pk.Oxblood, fontWeight = FontWeight.Bold, fontSize = 13.sp); Text(verse.text, Modifier.padding(top = 11.dp), fontFamily = BookSerif, fontSize = 18.sp, lineHeight = 27.sp, color = Pk.Charcoal) }
             }
         }
     }

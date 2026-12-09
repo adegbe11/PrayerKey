@@ -144,7 +144,7 @@ fun VerseStudyScreen(ref: String, text: String, onClose: () -> Unit) {
 
             // the chapter around it
             if (parsed != null && around.isNotEmpty()) {
-                StudyHeading("${parsed.book} ${parsed.chapter}")
+                StudyHeading(com.prayerkey.manna.data.readableRef("${parsed.book} ${parsed.chapter}"))
                 val shown = if (whole) around else around.filter { it.verse in (parsed.verse - 3)..(parsed.lastVerse + 3) }
                 Column(
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(Pk.CardRadius)).background(Color.White).padding(18.dp),
@@ -191,7 +191,7 @@ fun VerseStudyScreen(ref: String, text: String, onClose: () -> Unit) {
                             Modifier.fillMaxWidth().pressable().clip(RoundedCornerShape(20.dp)).background(Color.White)
                                 .clickable { trail = trail + (v.reference to v.text) }.padding(16.dp),
                         ) {
-                            Text(v.reference, fontFamily = UtilitySans, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = StudyViolet)
+                            Text(com.prayerkey.manna.data.readableRef(v.reference), fontFamily = UtilitySans, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = StudyViolet)
                             Text(
                                 v.text, Modifier.padding(top = 6.dp), fontFamily = DisplaySerif, fontSize = 16.sp, lineHeight = 23.sp,
                                 color = Pk.Charcoal, maxLines = 4,

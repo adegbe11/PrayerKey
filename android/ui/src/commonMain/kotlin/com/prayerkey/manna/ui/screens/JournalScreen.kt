@@ -868,7 +868,7 @@ private fun EntryDetailSheet(entry: JournalEntry, onDismiss: () -> Unit, onEdit:
             Text(entry.title.ifBlank { moodLabel(entry.mood) }, fontFamily = BookSerif, fontSize = 28.sp, lineHeight = 34.sp, modifier = Modifier.padding(top = 18.dp))
             Text(entry.body, fontFamily = BookSerif, fontSize = 17.sp, lineHeight = 27.sp, modifier = Modifier.padding(top = 16.dp))
             if (entry.gratitude.isNotBlank()) Surface(shape = RoundedCornerShape(14.dp), color = Color(0xFFEAF5EC), modifier = Modifier.fillMaxWidth().padding(top = 18.dp)) { Text("Grateful for · ${entry.gratitude}", color = Color(0xFF257345), fontSize = 13.sp, modifier = Modifier.padding(14.dp)) }
-            entry.verseRef?.let { ref -> Surface(shape = RoundedCornerShape(14.dp), color = Color(0xFFF4EDDC), modifier = Modifier.fillMaxWidth().padding(top = 10.dp)) { Column(Modifier.padding(14.dp)) { Text(ref, color = Gold, fontWeight = FontWeight.Bold); entry.verseText?.let { Text(it, fontFamily = BookSerif, fontSize = 14.sp, lineHeight = 21.sp, modifier = Modifier.padding(top = 6.dp)) } } } }
+            entry.verseRef?.let { ref -> Surface(shape = RoundedCornerShape(14.dp), color = Color(0xFFF4EDDC), modifier = Modifier.fillMaxWidth().padding(top = 10.dp)) { Column(Modifier.padding(14.dp)) { Text(com.prayerkey.manna.data.readableRef(ref), color = Gold, fontWeight = FontWeight.Bold); entry.verseText?.let { Text(it, fontFamily = BookSerif, fontSize = 14.sp, lineHeight = 21.sp, modifier = Modifier.padding(top = 6.dp)) } } } }
             if (entry.media.isNotEmpty()) {
                 /* Photos and videos are shown, not listed. They were rows reading
                    "Attachment 1 - Open", which asked someone to leave the page to
@@ -1166,7 +1166,7 @@ private fun AnsweredList(entries: List<JournalEntry>, words: List<SavedWord>, on
         items(words, key = { "word-${it.id}" }) { word ->
             Surface(shape = RoundedCornerShape(22.dp), color = Color(0xFFF1F8F3), border = BorderStroke(1.dp, Hairline)) {
                 Column(Modifier.fillMaxWidth().padding(18.dp)) {
-                    Row { Text(word.reference, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f)); Text(word.translation, color = Muted, fontSize = 11.sp) }
+                    Row { Text(com.prayerkey.manna.data.readableRef(word.reference), fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f)); Text(word.translation, color = Muted, fontSize = 11.sp) }
                     Text(word.verse, fontFamily = BookSerif, fontSize = 20.sp, lineHeight = 27.sp, modifier = Modifier.padding(top = 12.dp))
                     word.testimony?.let { Text(it, color = Color(0xFF257345), modifier = Modifier.padding(top = 15.dp)) }
                     TextButton(
@@ -1191,7 +1191,7 @@ private fun WordList(words: List<SavedWord>, canAnswer: Boolean, onAnswer: (Save
         items(words, key = { it.id }) { word ->
             Surface(shape = RoundedCornerShape(22.dp), color = if (word.answeredAt == null) Ivory else Color(0xFFF1F8F3), border = BorderStroke(1.dp, Hairline)) {
                 Column(Modifier.fillMaxWidth().padding(18.dp)) {
-                    Row { Text(word.reference, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f)); Text(word.translation, color = Muted, fontSize = 11.sp) }
+                    Row { Text(com.prayerkey.manna.data.readableRef(word.reference), fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f)); Text(word.translation, color = Muted, fontSize = 11.sp) }
                     Text(word.verse, fontFamily = BookSerif, fontSize = 20.sp, lineHeight = 27.sp, modifier = Modifier.padding(top = 12.dp))
                     word.testimony?.let { Text(it, color = Color(0xFF257345), modifier = Modifier.padding(top = 15.dp)) }
                     Text(mediumDate(word.answeredAt ?: word.savedAt), color = Muted, fontSize = 10.sp, modifier = Modifier.padding(top = 10.dp))

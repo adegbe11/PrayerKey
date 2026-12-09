@@ -199,7 +199,7 @@ fun BibleShelfHome(
                             Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Card).border(1.dp, Line, RoundedCornerShape(20.dp))
                                 .clickable { onRead(v.book, v.chapter, v.verse) }.padding(16.dp),
                         ) {
-                            Eyebrow(v.reference)
+                            Eyebrow(com.prayerkey.manna.data.readableRef(v.reference))
                             Text(v.text, Modifier.padding(top = 6.dp), color = Ink, fontFamily = BookSerif, fontSize = 17.sp, lineHeight = 26.sp)
                         }
                     }

@@ -78,7 +78,7 @@ fun DailyPrayerCard(prayer: DailyPrayer, entrance: Int, onComplete: () -> Unit) 
                     .verticalScroll(rememberScrollState()).padding(horizontal = 26.dp),
             ) {
                 Text(prayer.title, color = world.onScene.copy(alpha = .72f), fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                Text(prayer.ref, color = world.onScene, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 7.dp))
+                Text(com.prayerkey.manna.data.readableRef(prayer.ref), color = world.onScene, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 7.dp))
                 Text(
                     prayer.prayer,
                     color = world.onScene, fontSize = 21.sp, lineHeight = 31.sp,

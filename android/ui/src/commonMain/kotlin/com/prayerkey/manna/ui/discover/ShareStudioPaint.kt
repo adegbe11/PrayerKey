@@ -223,7 +223,7 @@ internal fun DrawScope.paintStudioCard(
         color = accent, fontFamily = PkFonts.utility, fontWeight = FontWeight.Bold,
         fontSize = refSize.sp, letterSpacing = .16.em, textAlign = align,
     )
-    val ref = measurer.measure(reference.uppercase(), refStyle, constraints = fixed, maxLines = 2)
+    val ref = measurer.measure(com.prayerkey.manna.data.readableRef(reference).uppercase(), refStyle, constraints = fixed, maxLines = 2)
 
     val block = ornament + body.size.height + refGap + ref.size.height
     var y = top + ((bottom - top) - block) / 2f

@@ -221,7 +221,7 @@ fun DevotionalReader(
                     day = day,
                     scripture = scripture,
                     dateLine = dateLine,
-                    rangeLabel = rangeLabel,
+                    rangeLabel = com.prayerkey.manna.data.readableRef(rangeLabel),
                     voice = voice,
                     prayerAdded = prayerAdded,
                     completed = completed,
@@ -264,7 +264,7 @@ fun DevotionalReader(
                     Spacer(Modifier.height(34.dp))
                     Text(
                         "${day.title} · " +
-                            "${day.reading.book} ${day.reading.chapter}",
+                            com.prayerkey.manna.data.readableRef("${day.reading.book} ${day.reading.chapter}"),
                         color = Color.White.copy(alpha = .5f), style = MonoLabel, fontSize = 8.5.sp,
                     )
                 }

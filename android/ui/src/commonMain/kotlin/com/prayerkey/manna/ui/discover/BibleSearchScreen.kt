@@ -170,7 +170,7 @@ fun BibleSearchScreen(onOpenVerse: ((book: String, chapter: Int, verse: Int) -> 
             groups.forEach { group ->
                 item(key = "g-${group.title}") {
                     Text(
-                        group.title.uppercase(), Modifier.padding(top = 18.dp, bottom = 2.dp),
+                        com.prayerkey.manna.data.readableRef(group.title).uppercase(), Modifier.padding(top = 18.dp, bottom = 2.dp),
                         fontFamily = UtilitySans, fontWeight = FontWeight.Bold, fontSize = 11.sp, letterSpacing = 1.6.sp, color = Pk.Muted,
                     )
                 }
@@ -184,7 +184,7 @@ fun BibleSearchScreen(onOpenVerse: ((book: String, chapter: Int, verse: Int) -> 
                             }
                             .padding(16.dp),
                     ) {
-                        Text(hit.label, fontFamily = UtilitySans, fontWeight = FontWeight.Bold, fontSize = 12.sp, letterSpacing = 1.sp, color = Pk.VioletDeep)
+                        Text(com.prayerkey.manna.data.readableRef(hit.label), fontFamily = UtilitySans, fontWeight = FontWeight.Bold, fontSize = 12.sp, letterSpacing = 1.sp, color = Pk.VioletDeep)
                         Text(
                             hit.text, Modifier.padding(top = 6.dp),
                             fontFamily = DisplaySerif, fontSize = 17.sp, lineHeight = 25.sp, color = Pk.Charcoal,

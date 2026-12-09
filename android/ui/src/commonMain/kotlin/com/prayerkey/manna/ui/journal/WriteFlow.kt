@@ -494,7 +494,7 @@ fun WriteSheet(
                         modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                     ) {
                         Row(Modifier.padding(horizontal = 13.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text(ref, color = accent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                            Text(com.prayerkey.manna.data.readableRef(ref), color = accent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                             Text("Remove", color = muted, fontSize = 11.sp, modifier = Modifier.clickable { attachedRef = null; attachedText = null })
                         }
                     }

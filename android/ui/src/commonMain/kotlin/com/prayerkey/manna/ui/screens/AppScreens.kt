@@ -465,7 +465,7 @@ private fun VerseDetail(
     var studyQuestion by remember { mutableStateOf("") }
     var studyAnswer by remember { mutableStateOf<com.prayerkey.manna.data.StudyAnswer?>(null) }
     Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 36.dp)) {
-        Text(reference, fontFamily = BookSerif, fontSize = 30.sp)
+        Text(com.prayerkey.manna.data.readableRef(reference), fontFamily = BookSerif, fontSize = 30.sp)
         Text("$versionName ($versionId)", color = Muted, fontSize = 12.sp, modifier = Modifier.padding(top = 3.dp))
         Text(text, fontFamily = BookSerif, fontSize = 28.sp, lineHeight = 38.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(vertical = 34.dp))
         // colour it, keep a ribbon in it, write beside it
@@ -488,7 +488,7 @@ private fun VerseDetail(
                 border = androidx.compose.foundation.BorderStroke(1.dp, Hairline),
             ) {
                 Column(Modifier.padding(14.dp)) {
-                    Text(item.reference, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                    Text(com.prayerkey.manna.data.readableRef(item.reference), fontWeight = FontWeight.Bold, fontSize = 13.sp)
                     Text(item.text, maxLines = 2, color = Muted, modifier = Modifier.padding(top = 5.dp))
                 }
             }
@@ -553,7 +553,7 @@ private fun MemoryTrainer(
             }
             Text("MEMORIZE · LEVEL ${memory.stage}", color = Gold, fontSize = 11.sp, letterSpacing = 1.4.sp)
             Text(masked, color = Color.White, fontFamily = BookSerif, fontSize = 25.sp, lineHeight = 34.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(vertical = 30.dp))
-            Text(memory.reference, color = Color.White.copy(.65f))
+            Text(com.prayerkey.manna.data.readableRef(memory.reference), color = Color.White.copy(.65f))
             OutlinedButton(
                 onClick = { onReview(memory.reference, false) },
                 modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
@@ -750,7 +750,7 @@ fun LegacyPrayerScreen(
                     Column(Modifier.weight(1f)) {
                         Text("✦ PRAYER OF THE DAY", color = Gold, fontSize = 10.sp, letterSpacing = 2.sp, fontWeight = FontWeight.SemiBold)
                         Text(potd.title, color = Color.White, fontFamily = BookSerif, fontSize = 19.sp, modifier = Modifier.padding(top = 4.dp))
-                        Text(potd.ref, color = Color.White.copy(.6f), fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
+                        Text(com.prayerkey.manna.data.readableRef(potd.ref), color = Color.White.copy(.6f), fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
                     }
                     Text("Read", color = Gold, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     Icon(Icons.Outlined.KeyboardArrowRight, null, tint = Gold)
@@ -953,7 +953,7 @@ fun LegacyPrayerScreen(
                 item {
                     Text("✦ PRAYER OF THE DAY ✦", color = Gold, fontSize = 11.sp, letterSpacing = 2.sp, fontWeight = FontWeight.SemiBold)
                     Text(potd.title, fontFamily = BookSerif, fontSize = 28.sp, modifier = Modifier.padding(top = 6.dp))
-                    Text(potd.ref, color = Gold, fontWeight = FontWeight.Bold, fontSize = 14.sp, modifier = Modifier.padding(top = 3.dp))
+                    Text(com.prayerkey.manna.data.readableRef(potd.ref), color = Gold, fontWeight = FontWeight.Bold, fontSize = 14.sp, modifier = Modifier.padding(top = 3.dp))
                     Surface(shape = RoundedCornerShape(14.dp), color = Ivory, modifier = Modifier.fillMaxWidth().padding(top = 14.dp)) {
                         Text(potd.verse, fontFamily = BookSerif, fontSize = 17.sp, lineHeight = 25.sp, modifier = Modifier.padding(16.dp))
                     }
@@ -1197,7 +1197,7 @@ private fun deckColor(category: String): Color = Color(0xFFF2EBE0)
 private fun SavedCard(word: SavedWord, canAnswer: Boolean, onAnswer: () -> Unit) {
     Surface(shape = RoundedCornerShape(22.dp), color = if (word.answeredAt == null) Ivory else Color(0xFFF1F8F3), border = androidx.compose.foundation.BorderStroke(1.dp, Hairline)) {
         Column(Modifier.fillMaxWidth().padding(18.dp)) {
-            Row { Text(word.reference, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f)); Text(word.translation, color = Muted, fontSize = 11.sp) }
+            Row { Text(com.prayerkey.manna.data.readableRef(word.reference), fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f)); Text(word.translation, color = Muted, fontSize = 11.sp) }
             Text(word.verse, fontFamily = BookSerif, fontSize = 20.sp, lineHeight = 27.sp, modifier = Modifier.padding(top = 12.dp))
             word.testimony?.let { Text(it, color = Color(0xFF257345), modifier = Modifier.padding(top = 15.dp)) }
             Text(mediumDate(word.answeredAt ?: word.savedAt), color = Muted, fontSize = 10.sp, modifier = Modifier.padding(top = 10.dp))

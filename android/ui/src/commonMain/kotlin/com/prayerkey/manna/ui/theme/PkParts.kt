@@ -271,7 +271,7 @@ fun PkScripture(
             style = PkText.Scripture.copy(fontSize = 16.sp, lineHeight = 25.sp),
         )
         Spacer(Modifier.height(Pk.S3))
-        Text(reference, color = Pk.Oxblood, style = PkText.Reference)
+        Text(com.prayerkey.manna.data.readableRef(reference), color = Pk.Oxblood, style = PkText.Reference)
     }
 }
 

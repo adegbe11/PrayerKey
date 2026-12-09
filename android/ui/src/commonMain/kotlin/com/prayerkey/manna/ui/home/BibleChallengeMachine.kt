@@ -336,7 +336,7 @@ private fun BibleChallengeLanding(
                         Row(Modifier.padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                             Box(Modifier.size(7.dp).clip(CircleShape).background(if (portion.lane == "OLD TESTAMENT") Pk.Gold else Pk.Oxblood))
                             Column(Modifier.padding(start = 11.dp)) {
-                                Text("${portion.book} ${portion.chapter}", color = Pk.Charcoal, fontFamily = BookSerif, fontSize = 20.sp)
+                                Text(com.prayerkey.manna.data.readableRef("${portion.book} ${portion.chapter}"), color = Pk.Charcoal, fontFamily = BookSerif, fontSize = 20.sp)
                                 Text(portion.lane, color = Pk.Faint, fontFamily = UtilitySans, fontSize = 8.sp, letterSpacing = 1.sp)
                             }
                         }
@@ -435,14 +435,14 @@ private fun BibleChallengeReader(
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         Text(item.lane, color = if (isSelected) Pk.Crisp.copy(alpha = .68f) else Pk.Faint, fontFamily = UtilitySans, fontSize = 7.sp, maxLines = 1)
-                        Text("${item.book} ${item.chapter}", color = if (isSelected) Pk.Crisp else Pk.Charcoal, fontFamily = BookSerif, fontSize = 14.sp, maxLines = 1, modifier = Modifier.padding(top = 4.dp))
+                        Text(com.prayerkey.manna.data.readableRef("${item.book} ${item.chapter}"), color = if (isSelected) Pk.Crisp else Pk.Charcoal, fontFamily = BookSerif, fontSize = 14.sp, maxLines = 1, modifier = Modifier.padding(top = 4.dp))
                         if (index in opened) Icon(Icons.Outlined.Check, null, tint = if (isSelected) Pk.Crisp else Pk.Oxblood, modifier = Modifier.padding(top = 3.dp).size(11.dp))
                     }
                 }
             }
 
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp)) {
-                Text("${portion.book} ${portion.chapter}", color = Pk.Charcoal, fontFamily = DisplaySerif, fontSize = 33.sp, modifier = Modifier.padding(top = 24.dp))
+                Text(com.prayerkey.manna.data.readableRef("${portion.book} ${portion.chapter}"), color = Pk.Charcoal, fontFamily = DisplaySerif, fontSize = 33.sp, modifier = Modifier.padding(top = 24.dp))
                 if (verses.isEmpty()) {
                     LinearProgressIndicator(modifier = Modifier.fillMaxWidth().padding(top = 24.dp).height(2.dp), color = Pk.Oxblood, trackColor = Pk.Hair)
                 } else {

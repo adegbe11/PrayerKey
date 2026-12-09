@@ -232,7 +232,7 @@ fun MarkSheet(ref: String, text: String, onDismiss: () -> Unit) {
 
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = Color(0xFFF7F4FC)) {
         Column(Modifier.fillMaxWidth().imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 22.dp).padding(bottom = 34.dp)) {
-            Text(ref, fontFamily = DisplaySerif, fontWeight = FontWeight.SemiBold, fontSize = 26.sp, color = Ink)
+            Text(com.prayerkey.manna.data.readableRef(ref), fontFamily = DisplaySerif, fontWeight = FontWeight.SemiBold, fontSize = 26.sp, color = Ink)
             Text(
                 text,
                 Modifier.padding(top = 14.dp, bottom = 18.dp).clip(RoundedCornerShape(10.dp))
@@ -414,7 +414,7 @@ fun MyBibleScreen(onClose: () -> Unit) {
                     Box(Modifier.width(6.dp).fillMaxHeight().background(markColor(m) ?: Violet))
                     Column(Modifier.padding(16.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(m.ref, fontFamily = UtilitySans, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = Violet, modifier = Modifier.weight(1f))
+                            Text(com.prayerkey.manna.data.readableRef(m.ref), fontFamily = UtilitySans, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = Violet, modifier = Modifier.weight(1f))
                             if (m.bookmark) Icon(Icons.Filled.Bookmark, "Bookmarked", tint = Violet, modifier = Modifier.size(16.dp))
                         }
                         Text(

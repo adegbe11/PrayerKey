@@ -518,7 +518,7 @@ private fun Summary(setup: MeditationSetup, onBack: () -> Unit, onStart: () -> U
                 color = Ink, fontFamily = BookSerif, fontStyle = FontStyle.Italic,
                 fontSize = 16.sp, lineHeight = 24.sp, textAlign = TextAlign.Center,
             )
-            Text(script.ref, Modifier.padding(top = 8.dp), color = Pk.Oxblood, fontFamily = UtilitySans, fontSize = 12.5.sp)
+            Text(com.prayerkey.manna.data.readableRef(script.ref), Modifier.padding(top = 8.dp), color = Pk.Oxblood, fontFamily = UtilitySans, fontSize = 12.5.sp)
         }
     }
 }

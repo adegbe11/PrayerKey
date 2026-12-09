@@ -111,7 +111,7 @@ fun FamilyAltarScreen(onClose: () -> Unit, onOpenList: () -> Unit) {
             )
 
             val d = day
-            Step(1, "Read together", d?.reading?.rangeLabel?.let { "$it, King James Version" }) {
+            Step(1, "Read together", d?.reading?.rangeLabel?.let { "${com.prayerkey.manna.data.readableRef(it)}, King James Version" }) {
                 if (passage.isEmpty()) {
                     Text("Opening the Bible...", fontFamily = UtilitySans, fontSize = 15.sp, color = Color.White.copy(alpha = .6f))
                 } else {

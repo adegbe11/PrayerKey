@@ -66,7 +66,7 @@ fun MonochromeCover(onOpen: () -> Unit, modifier: Modifier = Modifier, full: Boo
            rendered once as an image: drawn live from lines it read as a
            barcode, and paint needs hundreds of overlapping bristles. */
         androidx.compose.foundation.Image(
-            org.jetbrains.compose.resources.painterResource(Res.drawable.mono_cross),
+            com.prayerkey.manna.ui.theme.softPainter(Res.drawable.mono_cross),
             contentDescription = null,
             contentScale = androidx.compose.ui.layout.ContentScale.FillBounds,
             modifier = Modifier.fillMaxSize(),

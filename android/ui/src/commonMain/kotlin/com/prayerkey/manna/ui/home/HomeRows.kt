@@ -164,7 +164,7 @@ private fun HomeRow(item: HomeItem) {
             }
             Box(Modifier.size(88.dp)) {
                 Image(
-                    painterResource(item.art), null,
+                    com.prayerkey.manna.ui.theme.softPainter(item.art), null,
                     Modifier.fillMaxSize().clip(RoundedCornerShape(18.dp)),
                     contentScale = ContentScale.Crop,
                 )
@@ -202,7 +202,7 @@ private fun FeaturedRow(item: HomeItem) {
         Row(Modifier.matchParentSize()) {
             Spacer(Modifier.weight(1f))
             Image(
-                painterResource(item.art), null,
+                com.prayerkey.manna.ui.theme.softPainter(item.art), null,
                 Modifier.width(210.dp).fillMaxHeight(),
                 contentScale = ContentScale.Crop,
             )

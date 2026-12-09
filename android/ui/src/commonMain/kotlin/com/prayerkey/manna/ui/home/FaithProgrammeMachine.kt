@@ -283,7 +283,7 @@ private fun FaithProgrammeDay(spec: FaithProgramme, day: Int, content: FaithDay,
             ProgrammeBar(onBack, "DAY $day OF ${spec.days}")
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp)) {
                 Text(content.title, Modifier.padding(top = 18.dp), fontFamily = DisplaySerif, fontWeight = FontWeight.Bold, fontSize = 34.sp, lineHeight = 39.sp, color = Pk.Charcoal)
-                Text(content.reference, Modifier.padding(top = 24.dp), fontFamily = UtilitySans, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = Pk.Oxblood)
+                Text(com.prayerkey.manna.data.readableRef(content.reference), Modifier.padding(top = 24.dp), fontFamily = UtilitySans, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = Pk.Oxblood)
                 Text(content.scripture, Modifier.padding(top = 10.dp), fontFamily = BookSerif, fontStyle = FontStyle.Italic, fontSize = 22.sp, lineHeight = 32.sp, color = Pk.Charcoal)
                 HorizontalDivider(Modifier.padding(vertical = 24.dp), color = Pk.Hair)
                 Text("Pray through each point", Modifier.padding(bottom = 8.dp), fontFamily = UtilitySans, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = Pk.GoldDeep)

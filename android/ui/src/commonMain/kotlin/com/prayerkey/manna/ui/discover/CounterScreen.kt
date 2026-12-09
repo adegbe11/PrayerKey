@@ -413,7 +413,7 @@ private fun CounterChoiceRow(p: CounterPrayer, selected: Boolean, onClick: () ->
                 fontFamily = BookSerif, fontSize = 16.sp, lineHeight = 22.sp, color = Color.White,
             )
             p.verse?.let {
-                Text(it.reference, Modifier.padding(top = 2.dp), fontFamily = UtilitySans, fontSize = 12.sp, color = Color.White.copy(alpha = .55f))
+                Text(com.prayerkey.manna.data.readableRef(it.reference), Modifier.padding(top = 2.dp), fontFamily = UtilitySans, fontSize = 12.sp, color = Color.White.copy(alpha = .55f))
             }
         }
         if (selected) Icon(Icons.Outlined.Check, null, tint = CounterGold, modifier = Modifier.padding(start = 8.dp).size(18.dp))

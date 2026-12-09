@@ -208,7 +208,7 @@ fun BibleModeBar(
                 Modifier.clickable(onClick = onReference).padding(vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(reference, color = Pk.Cream, fontFamily = Spectral, fontSize = 18.sp)
+                Text(com.prayerkey.manna.data.readableRef(reference), color = Pk.Cream, fontFamily = Spectral, fontSize = 18.sp)
                 Spacer(Modifier.width(6.dp))
                 // the chapter in rubric red, the way a printed Bible marks it
                 Text(chapter, color = Pk.Gold, fontFamily = Spectral, fontSize = 18.sp, fontWeight = FontWeight.Medium)

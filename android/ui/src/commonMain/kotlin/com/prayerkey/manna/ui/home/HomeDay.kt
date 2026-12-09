@@ -182,7 +182,7 @@ private fun TallCard(item: HomeItem) {
         Modifier.width(156.dp).aspectRatio(.7f).pressable(.97f)
             .clip(RoundedCornerShape(22.dp)).clickable(onClick = item.open),
     ) {
-        Image(painterResource(item.art), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+        Image(com.prayerkey.manna.ui.theme.softPainter(item.art), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
         Box(
             Modifier.fillMaxSize().background(
                 Brush.verticalGradient(0f to Color.Transparent, .45f to Color.Transparent, 1f to Color(0xE6160022)),
@@ -257,7 +257,7 @@ fun HomeBibleClose(
                     Modifier.fillMaxWidth().aspectRatio(.74f).pressable(.97f)
                         .clip(RoundedCornerShape(22.dp)).clickable(onClick = onTopics),
                 ) {
-                    Image(painterResource(Res.drawable.bible_cover_red), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                    Image(com.prayerkey.manna.ui.theme.softPainter(Res.drawable.bible_cover_red), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                 }
                 BookCaption("Verses by topic", "Find a word for today")
             }

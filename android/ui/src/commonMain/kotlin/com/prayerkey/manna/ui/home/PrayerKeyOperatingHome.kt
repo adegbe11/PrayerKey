@@ -186,7 +186,9 @@ fun PrayerKeyOperatingHome(
     val context = platformContext()
     val startedOn = remember {
         val prefs = context.keyValues("daily_journey")
-        prefs.getString("devotional-started", null)?.let(LocalDate::parse)
+        // read by hand: LocalDate.parse warms the whole format machinery on the first frame
+        prefs.getString("devotional-started", null)?.split('-')?.mapNotNull { it.toIntOrNull() }
+            ?.takeIf { it.size == 3 }?.let { (y, m, d) -> runCatching { LocalDate(y, m, d) }.getOrNull() }
             ?: today.also { prefs.edit().putString("devotional-started", it.toString()).apply() }
     }
     var written by remember(today) { mutableStateOf<com.prayerkey.manna.data.Devotional?>(null) }
@@ -208,8 +210,11 @@ fun PrayerKeyOperatingHome(
             com.prayerkey.manna.data.LocalPrayerTopics.load(context)
         }
     }
-    val plan = remember(written, prayerTopics, today) {
-        written?.let { com.prayerkey.manna.data.planFor(it, prayerTopics, today) }
+    // worked out away from the main thread; the cards fill in a moment later
+    val plan by produceState<com.prayerkey.manna.data.TodayPlan?>(null, written, prayerTopics, today) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            written?.let { com.prayerkey.manna.data.planFor(it, prayerTopics, today) }
+        }
     }
     /* Read rather than remembered: the session is usually prayed from the
        notification, so Home is recomposed after the fact and a cached value
@@ -594,6 +599,10 @@ fun PrayerKeyOperatingHome(
             onWrite = onOpenJournal,
         )
 
+        // the rest of the page is built a frame later, so the first screen shows sooner
+        var settled by remember { mutableStateOf(false) }
+        LaunchedEffect(Unit) { androidx.compose.runtime.withFrameNanos { }; settled = true }
+        if (settled) {
         /* Below the two daily cards, everything is one shape: a row with the
            words on the left and a picture on the right. What you have started
            comes first, under Keep going; the rest is More for you. */
@@ -694,6 +703,7 @@ fun PrayerKeyOperatingHome(
             onTopics = { topicalBibleOpen = true },
         )
         Spacer(Modifier.height(24.dp))
+        }
         }
 
         discoverOpen?.let { id ->
@@ -1293,7 +1303,7 @@ private fun CircularImageShortcut(item: HomeShortcut, modifier: Modifier = Modif
     ) {
         Box(Modifier.fillMaxWidth().aspectRatio(.66f)) {
             Image(
-                painterResource(Res.drawable.verse_card_oxblood), null,
+                com.prayerkey.manna.ui.theme.softPainter(Res.drawable.verse_card_oxblood), null,
                 Modifier.fillMaxSize(), contentScale = ContentScale.Crop,
             )
             Column(
@@ -1304,7 +1314,7 @@ private fun CircularImageShortcut(item: HomeShortcut, modifier: Modifier = Modif
                 verticalArrangement = Arrangement.Center,
             ) {
                 Text("Verse of the day", style = labelStyle(), color = Pk.Oxblood.copy(alpha = .75f))
-                Text(card.reference, Modifier.padding(top = 17.dp), fontFamily = DisplaySerif, fontWeight = FontWeight.Bold, fontSize = 27.sp, color = Pk.Oxblood, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                Text(com.prayerkey.manna.data.readableRef(card.reference), Modifier.padding(top = 17.dp), fontFamily = DisplaySerif, fontWeight = FontWeight.Bold, fontSize = 27.sp, color = Pk.Oxblood, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                 Row(Modifier.padding(vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
                     HorizontalDivider(Modifier.width(42.dp), color = Pk.Gold.copy(alpha = .72f))
                     Box(Modifier.padding(horizontal = 8.dp).size(5.dp).background(Pk.Oxblood, CircleShape))
