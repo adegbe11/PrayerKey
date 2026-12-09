@@ -26,6 +26,16 @@ same file for every user, and the app asks before fetching it.
 Recordings stay until deleted. Deleting a sermon note deletes its audio with it,
 and uninstalling PrayerKey removes both.
 
+## Location
+
+On Android, a journal page can note the town it was written in. Only if the
+user taps "Add where you are" does PrayerKey ask for approximate location, and
+only after the user allows it. The phone turns it into a town name using
+Android's place lookup (Geocoder), which may contact Google to do so, and the
+town is saved with that page on the device. PrayerKey's servers never receive
+the user's location, and location is never read in the background. The iPhone
+app does not use location.
+
 ## Notifications
 
 Notifications are optional. Users can decline them during onboarding or disable them in PrayerKey or Android settings. Notification taps may open the relevant Bible, prayer, devotional, journal, fasting, or church screen.

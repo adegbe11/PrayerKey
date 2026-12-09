@@ -105,7 +105,7 @@ a user identity.
 
 ### Data types
 
-Declare exactly these three, and nothing else.
+Declare exactly these four, and nothing else.
 
 **1. Personal info → Other personal info**
 - Collected: **Yes** · Shared: **No**
@@ -130,6 +130,18 @@ Declare exactly these three, and nothing else.
 - Why: looking up a verse in a translation other than the bundled KJV sends the
   verse reference to bible-api.com, a third party. Nothing else goes with it.
 
+**4. Location → Approximate location**
+- Collected: **Yes** · Shared: **No**
+- Processed ephemerally: **Yes**
+- Required or optional: **Optional**
+- Purpose: **App functionality**
+- Why: "Add where you are" on a journal page asks for coarse location
+  (ACCESS_COARSE_LOCATION) and turns it into a town name with
+  Android's Geocoder, which may send the coordinates to Google. The town is
+  saved on the device only; PrayerKey's servers never receive it. Declared
+  as collected to be safe, because the Geocoder lookup can leave the device.
+- Precise location: **No** (coarse only).
+
 ### What to answer NO to, and why it matters
 
 These get declared wrongly all the time. Every one of them is **No** here:
@@ -139,7 +151,8 @@ These get declared wrongly all the time. Every one of them is **No** here:
   at all — the socket that once existed was deleted before release.
 - **Personal info → Name, Email, Phone, Address.** Never asked for.
 - **Financial info.** Nothing is charged.
-- **Location.** Never requested.
+- **Location → Precise location.** Never requested; only approximate
+  location is used, and only when the user taps "Add where you are".
 - **Contacts, Photos, Files, Calendar, Messages.** Never accessed.
 - **App activity → App interactions / Crash logs / Diagnostics.** No analytics
   SDK, no crash reporter.
@@ -155,7 +168,7 @@ These get declared wrongly all the time. Every one of them is **No** here:
 | Violence, sexual content, profanity, drugs | No to all |
 | User-generated content shared with others | **No** — the journal is private to the device |
 | Users can interact or exchange content | **No** |
-| Shares user location | **No** |
+| Shares user location | **No** — the town a journal page was written in stays on the device |
 | Allows purchases | **No** |
 | Contains ads | **No** |
 
