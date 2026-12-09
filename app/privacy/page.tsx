@@ -98,6 +98,13 @@ export default function PrivacyPage() {
             never receives your audio.
           </p>
           <p>
+            On Android, a journal page can note the town it was written in. Only when you tap Add where you are
+            does PrayerKey ask for your approximate location, and only after you allow it. Your phone turns it into
+            a town name using Android&apos;s place lookup, which may contact Google to do so, and the town is saved
+            with that page on your phone. PrayerKey never receives your location, and never reads it in the
+            background. The iPhone app does not use location.
+          </p>
+          <p>
             Reminders are scheduled on your phone. If you turn on the journal lock, your phone&apos;s own Face ID,
             Touch ID or passcode check is used; PrayerKey never sees biometric data. The app contains no
             advertising, no analytics and no tracking of any kind, and it does not share data with anyone.
