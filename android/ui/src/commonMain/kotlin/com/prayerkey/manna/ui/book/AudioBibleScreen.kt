@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -84,6 +85,7 @@ private val audioBookCodes = mapOf(
 private fun publicDomainChapterUrl(book: String, chapter: Int): String? =
     audioBookCodes[book]?.let { "$PUBLIC_DOMAIN_KJV_BASE/$it${chapter.toString().padStart(2, '0')}.mp3" }
 
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun AudioBibleScreen(
     startBook: String,
@@ -287,11 +289,21 @@ fun AudioBibleScreen(
                         onValueChange = { position = it.toInt() },
                         onValueChangeFinished = { runCatching { player?.seekTo(position) } },
                         valueRange = 0f..duration.toFloat(),
-                        colors = SliderDefaults.colors(
-                            thumbColor = Pk.Cream,
-                            activeTrackColor = Pk.Oxblood,
-                            inactiveTrackColor = Pk.Cream.copy(alpha = .18f),
-                        ),
+                        // a plain bar and a round thumb, no end dot
+                        thumb = {
+                            androidx.compose.foundation.layout.Box(
+                                Modifier.size(18.dp).clip(androidx.compose.foundation.shape.CircleShape).background(Pk.Cream),
+                            )
+                        },
+                        track = { state ->
+                            val f = if (state.valueRange.endInclusive > state.valueRange.start)
+                                ((state.value - state.valueRange.start) / (state.valueRange.endInclusive - state.valueRange.start)).coerceIn(0f, 1f) else 0f
+                            androidx.compose.foundation.layout.Box(
+                                Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(99.dp)).background(Pk.Cream.copy(alpha = .18f)),
+                            ) {
+                                androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth(f).fillMaxHeight().background(Pk.GoldLight))
+                            }
+                        },
                     )
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         Text(time(position), color = Pk.Cream.copy(alpha = .55f), style = PkText.Meta)
@@ -375,7 +387,7 @@ fun AudioBibleScreen(
                         sleepPick = next.coerceAtLeast(0)
                         sleepAt = if (next > 0) nowMs() + next * 60_000L else null
                     }
-                    AudioChip(Icons.Outlined.Spa, if (sound == com.prayerkey.manna.data.Ambience.NONE) "No sound" else sound.label, on = sound != com.prayerkey.manna.data.Ambience.NONE) {
+                    AudioChip(Icons.Outlined.Spa, if (sound == com.prayerkey.manna.data.Ambience.NONE) "Calm sounds" else sound.label, on = sound != com.prayerkey.manna.data.Ambience.NONE) {
                         val all = com.prayerkey.manna.data.Ambience.entries
                         sound = all[(all.indexOf(sound) + 1) % all.size]
                     }

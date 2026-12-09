@@ -62,6 +62,8 @@ private val GoldWash = Color(0xFFF8EEDB)
 /** Where the reader last was, so the shelf can offer to carry on. */
 object BiblePlace {
     private const val FILE = "bible_shelf"
+    /** A chapter another screen asked the Bible tab to open on arrival. */
+    val jump = kotlinx.coroutines.flow.MutableStateFlow<Pair<String, Int>?>(null)
     fun get(context: com.prayerkey.manna.platform.PlatformContext): Pair<String, Int>? {
         val raw = context.keyValues(FILE).getString("last", null) ?: return null
         val book = raw.substringBefore('|')
@@ -356,10 +358,12 @@ fun BibleChapterReader(
     var verses by remember(book, chapter) { mutableStateOf<List<BibleVerse>>(emptyList()) }
     LaunchedEffect(book, chapter) {
         BiblePlace.set(context, book, chapter)
-        // a chapter sat with for half a minute is a day's reading
+        verses = runCatching { bible.chapter(book, chapter) }.getOrDefault(emptyList())
+    }
+    // a chapter sat with for half a minute is a day's reading; the words show at once
+    LaunchedEffect(book, chapter) {
         kotlinx.coroutines.delay(30_000)
         com.prayerkey.manna.data.DayRhythm.mark(context, com.prayerkey.manna.data.Rhythm.READ)
-        verses = runCatching { bible.chapter(book, chapter) }.getOrDefault(emptyList())
     }
     LaunchedEffect(Unit) { VerseMarks.load(context) }
     val marks by VerseMarks.all.collectAsState()

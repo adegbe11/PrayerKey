@@ -17,6 +17,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -192,28 +195,31 @@ private fun ProgressRing(progress: Float, modifier: Modifier) {
 @Composable
 private fun FeaturedRow(item: HomeItem) {
     Box(
-        Modifier.fillMaxWidth().height(150.dp).pressable(.98f)
+        Modifier.fillMaxWidth().heightIn(min = 150.dp).pressable(.98f)
             .clip(RoundedCornerShape(26.dp)).clickable(onClick = item.open)
             .background(Pk.DeepDark),
     ) {
-        Image(
-            painterResource(item.art), null,
-            Modifier.align(Alignment.CenterEnd).width(210.dp).height(150.dp),
-            contentScale = ContentScale.Crop,
-        )
+        Row(Modifier.matchParentSize()) {
+            Spacer(Modifier.weight(1f))
+            Image(
+                painterResource(item.art), null,
+                Modifier.width(210.dp).fillMaxHeight(),
+                contentScale = ContentScale.Crop,
+            )
+        }
         Box(
-            Modifier.fillMaxSize().background(
+            Modifier.matchParentSize().background(
                 Brush.horizontalGradient(
                     0f to Pk.DeepDark, .45f to Pk.DeepDark.copy(alpha = .92f), 1f to Pk.DeepDark.copy(alpha = .05f),
                 ),
             ),
         )
-        Column(Modifier.align(Alignment.CenterStart).padding(horizontal = 22.dp)) {
+        Column(Modifier.align(Alignment.CenterStart).fillMaxWidth(.86f).padding(start = 22.dp, top = 20.dp, bottom = 20.dp)) {
             Eyebrow(item.eyebrow, Pk.GoldLight)
             Text(
                 item.title, Modifier.padding(top = 7.dp),
                 fontFamily = DisplaySerif, fontWeight = FontWeight.SemiBold, fontSize = 24.sp, lineHeight = 28.sp,
-                color = Color.White, maxLines = 1,
+                color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis,
             )
             Row(Modifier.padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                 Row(

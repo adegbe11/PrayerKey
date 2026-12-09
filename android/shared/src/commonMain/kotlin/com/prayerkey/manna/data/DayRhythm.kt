@@ -37,6 +37,14 @@ object DayRhythm {
         return done
     }
 
+    /** Every kept day, newest first, with what was done on it. */
+    fun history(context: PlatformContext): List<Pair<Long, Set<Rhythm>>> =
+        read(context).mapNotNull { e ->
+            val at = e.substringBefore(':').toLongOrNull() ?: return@mapNotNull null
+            val kind = Rhythm.entries.firstOrNull { it.name == e.substringAfter(':') } ?: return@mapNotNull null
+            at to kind
+        }.groupBy({ it.first }, { it.second }).map { (d, k) -> d to k.toSet() }.sortedByDescending { it.first }
+
     /** Marks today. Safe from any screen, any number of times; also walks the day. */
     fun mark(context: PlatformContext, kind: Rhythm) {
         val d = day()

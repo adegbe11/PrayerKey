@@ -129,6 +129,35 @@ fun BibleSearchScreen(onOpenVerse: ((book: String, chapter: Int, verse: Int) -> 
             contentPadding = PaddingValues(start = Pk.Gutter, end = Pk.Gutter, top = 8.dp, bottom = 48.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
+            if (query.isBlank()) {
+                item {
+                    Column(Modifier.fillMaxWidth().padding(top = 24.dp)) {
+                        Text(
+                            "Search by a word, or go straight to a chapter.",
+                            fontFamily = UtilitySans, fontSize = 15.sp, color = Pk.Muted,
+                        )
+                        Text(
+                            "TRY", Modifier.padding(top = 22.dp, bottom = 10.dp),
+                            fontFamily = UtilitySans, fontWeight = FontWeight.Bold, fontSize = 11.sp,
+                            letterSpacing = 1.4.sp, color = Pk.Oxblood,
+                        )
+                        @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+                        androidx.compose.foundation.layout.FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            listOf("peace", "fear not", "strength", "love", "forgive", "rest", "John 3:16", "Psalm 23").forEach { word ->
+                                Text(
+                                    word,
+                                    Modifier.clip(RoundedCornerShape(99.dp)).background(Color.White)
+                                        .clickable { query = word }.padding(horizontal = 16.dp, vertical = 10.dp),
+                                    fontFamily = UtilitySans, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = Pk.Charcoal,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
             if (searched.isNotEmpty() && groups.isEmpty()) {
                 item {
                     Text(

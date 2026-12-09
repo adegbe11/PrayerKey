@@ -179,6 +179,10 @@ fun BibleScreen(
     var readingVerse by remember { mutableStateOf<Int?>(null) }
     var audioStart by remember { mutableStateOf<Pair<String, Int>?>(null) }
     fun read(book: String, chapter: Int, verse: Int? = null) { reading = book to chapter; readingVerse = verse }
+    val jump by com.prayerkey.manna.ui.bible.BiblePlace.jump.collectAsState()
+    LaunchedEffect(jump) {
+        jump?.let { (book, chapter) -> read(book, chapter); com.prayerkey.manna.ui.bible.BiblePlace.jump.value = null }
+    }
     LaunchedEffect(Unit) { com.prayerkey.manna.data.VerseMarks.load(shareContext) }
     androidx.compose.ui.backhandler.BackHandler(enabled = bookMode || libraryMode || audioMode || showMemory || cardsMode || reading != null || shelfBook != null) {
         when {

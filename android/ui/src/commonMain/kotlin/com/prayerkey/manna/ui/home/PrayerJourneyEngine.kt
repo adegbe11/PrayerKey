@@ -209,29 +209,46 @@ fun PrayerSessionScreen(
 fun PrayerCalendarScreen(onClose: () -> Unit) {
     val context = platformContext()
     val records = remember(context) { PrayerJourneyStore(context).records() }
-    val grouped = remember(records) { records.groupBy { localDateOfEpochDay(com.prayerkey.manna.data.epochDayOf(it.startedAt)) } }
+    val grouped = remember(records) { records.groupBy { com.prayerkey.manna.data.epochDayOf(it.startedAt) } }
+    // every day with God counts, not only the timed sessions
+    val rhythm = remember(context) { com.prayerkey.manna.data.DayRhythm.history(context).toMap() }
+    val days = remember(grouped, rhythm) { (grouped.keys + rhythm.keys).sortedDescending() }
     BackHandler(onBack = onClose)
     Column(Modifier.fillMaxSize().background(Pk.Cream).statusBarsPadding().verticalScroll(rememberScrollState()).padding(22.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClose) { Icon(Icons.Outlined.ArrowBack, "Back") }
-            Text("Prayer calendar", Modifier.weight(1f), fontFamily = DisplaySerif, fontSize = 28.sp, fontWeight = FontWeight.Bold, color = Pk.Charcoal)
+            Text("Days you prayed", Modifier.weight(1f), fontFamily = DisplaySerif, fontSize = 28.sp, fontWeight = FontWeight.Bold, color = Pk.Charcoal)
         }
         val totalMinutes = records.filter { it.completed }.sumOf { it.minutes }
         Surface(Modifier.fillMaxWidth().padding(top = 22.dp), shape = RoundedCornerShape(28.dp), color = Pk.DeepDark) {
             Row(Modifier.padding(24.dp), horizontalArrangement = Arrangement.SpaceAround) {
+                CalendarStat(days.size.toString(), if (days.size == 1) "day" else "days")
                 CalendarStat(records.count { it.completed }.toString(), "sessions")
                 CalendarStat(totalMinutes.toString(), "minutes")
-                CalendarStat(grouped.size.toString(), "days")
             }
         }
-        Text("Your prayer history", Modifier.padding(top = 30.dp, bottom = 8.dp), fontFamily = DisplaySerif, fontSize = 23.sp, fontWeight = FontWeight.Bold, color = Pk.Charcoal)
-        grouped.entries.sortedByDescending { it.key }.forEach { (date, sessions) ->
+        Text("Your days with God", Modifier.padding(top = 30.dp, bottom = 8.dp), fontFamily = DisplaySerif, fontSize = 23.sp, fontWeight = FontWeight.Bold, color = Pk.Charcoal)
+        if (days.isEmpty()) {
+            Text(
+                "Pray, read or write, and the day will be kept here.",
+                Modifier.padding(top = 8.dp), fontFamily = UtilitySans, fontSize = 15.sp, color = Pk.Muted,
+            )
+        }
+        days.forEach { day ->
+            val sessions = grouped[day].orEmpty()
+            val did = rhythm[day].orEmpty()
+            val line = buildList {
+                if (com.prayerkey.manna.data.Rhythm.PRAY in did || sessions.isNotEmpty()) add("Prayed")
+                if (com.prayerkey.manna.data.Rhythm.READ in did) add("Read")
+                if (com.prayerkey.manna.data.Rhythm.WRITE in did) add("Wrote")
+                if (sessions.isNotEmpty()) add("${sessions.sumOf { it.minutes }} min in prayer")
+            }.joinToString(" · ")
             Surface(Modifier.fillMaxWidth().padding(top = 12.dp), shape = RoundedCornerShape(22.dp), color = Color.White, border = BorderStroke(1.dp, Pk.Hair)) {
                 Row(Modifier.padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(48.dp).clip(CircleShape).background(Pk.Oxblood.copy(alpha = .09f)), contentAlignment = Alignment.Center) { Icon(Icons.Outlined.Check, null, tint = Pk.Oxblood) }
+                    Box(Modifier.size(48.dp).clip(CircleShape).background(Pk.Gold.copy(alpha = .14f)), contentAlignment = Alignment.Center) { Icon(Icons.Outlined.Check, null, tint = Pk.GoldDeep) }
                     Column(Modifier.weight(1f).padding(start = 14.dp)) {
-                        Text(date.format("EEEE, MMMM d"), fontWeight = FontWeight.SemiBold, color = Pk.Charcoal)
-                        Text("${sessions.size} session${if (sessions.size == 1) "" else "s"} · ${sessions.sumOf { it.minutes }} minutes", Modifier.padding(top = 4.dp), fontSize = 12.sp, color = Pk.Muted)
+                        Text(localDateOfEpochDay(day).format("EEEE, MMMM d"), fontWeight = FontWeight.SemiBold, color = Pk.Charcoal)
+                        Text(line, Modifier.padding(top = 4.dp), fontSize = 12.sp, color = Pk.Muted)
                     }
                 }
             }

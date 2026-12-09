@@ -95,20 +95,18 @@ fun DayWithGod(
             }
             Spacer(Modifier.height(16.dp))
             Box {
-                // the thread that joins the three steps, gold as far as the day has come
-                val reach by animateFloatAsState(count / 3f, tween(700, easing = FastOutSlowInEasing))
+                // the thread between two steps turns gold once both are done
+                val left by animateFloatAsState(if (Rhythm.PRAY in done && Rhythm.READ in done) 1f else 0f, tween(600))
+                val right by animateFloatAsState(if (Rhythm.READ in done && Rhythm.WRITE in done) 1f else 0f, tween(600))
                 Canvas(Modifier.fillMaxWidth().height(58.dp)) {
                     val y = size.height / 2
                     val a = size.width / 6
+                    val m = size.width / 2
                     val b = size.width * 5 / 6
-                    drawLine(Pk.Charcoal.copy(alpha = .08f), Offset(a, y), Offset(b, y), 2.dp.toPx(), StrokeCap.Round)
-                    if (reach > 0f) {
-                        drawLine(
-                            Pk.Gold.copy(alpha = .55f), Offset(a, y),
-                            Offset(a + (b - a) * ((reach * 3f - 1f) / 2f).coerceIn(0f, 1f), y),
-                            2.dp.toPx(), StrokeCap.Round,
-                        )
-                    }
+                    val w = 2.dp.toPx()
+                    drawLine(Pk.Charcoal.copy(alpha = .08f), Offset(a, y), Offset(b, y), w, StrokeCap.Round)
+                    if (left > 0f) drawLine(Pk.Gold.copy(alpha = .6f), Offset(a, y), Offset(a + (m - a) * left, y), w, StrokeCap.Round)
+                    if (right > 0f) drawLine(Pk.Gold.copy(alpha = .6f), Offset(m, y), Offset(m + (b - m) * right, y), w, StrokeCap.Round)
                 }
                 Row(Modifier.fillMaxWidth()) {
                     Step("Pray", Icons.Outlined.VolunteerActivism, Rhythm.PRAY in done, onPray, Modifier.weight(1f))

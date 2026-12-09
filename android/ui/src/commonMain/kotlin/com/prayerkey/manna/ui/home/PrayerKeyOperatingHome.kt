@@ -635,12 +635,13 @@ fun PrayerKeyOperatingHome(
         HomeSection("Keep going", keepGoing)
 
         // the prayer for this hour leads; the rest of the day's offices follow it
-        val office = remember(today) {
+        // follows the hour, so the prayer named matches the clock beside it
+        val office = remember(today, now().hour) {
             com.prayerkey.manna.data.OfficeStore.officeFor(now().hour, now().minute).name
         }
         val offices = listOf(
             HomeItem("At sunrise", "Morning Prayer", Res.drawable.rhythm_morning, meta = "3 min") { requestedOffice = "MORNING"; morningPrayerOpen = true },
-            HomeItem("At noon", "Midday Prayer", Res.drawable.prayerkey_hero_dawn, meta = "2 min") { requestedOffice = "AFTERNOON"; morningPrayerOpen = true },
+            HomeItem("After noon", "Afternoon Prayer", Res.drawable.prayerkey_hero_dawn, meta = "2 min") { requestedOffice = "AFTERNOON"; morningPrayerOpen = true },
             HomeItem("At sunset", "Evening Prayer", Res.drawable.rhythm_evening, meta = "3 min") { requestedOffice = "EVENING"; morningPrayerOpen = true },
             HomeItem("Before sleep", "Night Prayer", Res.drawable.rhythm_reflection, meta = "2 min") { requestedOffice = "NIGHT"; morningPrayerOpen = true },
             HomeItem("The watch", "Midnight Prayer", Res.drawable.discovery_cover_2, meta = "5 min") { requestedOffice = "MIDNIGHT"; morningPrayerOpen = true },
@@ -660,7 +661,7 @@ fun PrayerKeyOperatingHome(
             add(nowOffice.copy(eyebrow = "Pray now · ${now().let { t -> "${(t.hour + 11) % 12 + 1}:${t.minute.toString().padStart(2, '0')} ${if (t.hour < 12) "AM" else "PM"}" }}", featured = !liveFeatured))
             written?.let { add(HomeItem("Devotional", it.title, Res.drawable.today_manuscript_hero, meta = "${it.minutes} min") { devotionalOpen = true }) }
             plan?.readingLabel?.takeIf { it.isNotBlank() }?.let {
-                add(HomeItem("Today's chapter", it, Res.drawable.onboarding_read_v3, meta = "$chapterMinutes min") { biblePullsOpen = true })
+                add(HomeItem("Today's chapter", it.replace(Regex("^Psalms (\\d)"), "Psalm $1"), Res.drawable.onboarding_read_v3, meta = "$chapterMinutes min") { biblePullsOpen = true })
             }
             add(HomeItem("Guided prayer", "Ten quiet minutes with God", Res.drawable.today_prayer_violet, meta = "10 min") { prayerSessionOpen = true })
             add(HomeItem("Right now", "I need prayer", Res.drawable.welcome_prayer_dawn) { emergencyPrayerOpen = true })
@@ -684,7 +685,11 @@ fun PrayerKeyOperatingHome(
         }
         HomeBibleClose(
             place = biblePlace,
-            onContinue = onOpenBible,
+            onContinue = {
+                com.prayerkey.manna.ui.bible.BiblePlace.jump.value =
+                    com.prayerkey.manna.ui.bible.BiblePlace.get(context) ?: ("Genesis" to 1)
+                onOpenBible()
+            },
             onBlackBible = { monoBibleOpen = true },
             onTopics = { topicalBibleOpen = true },
         )
