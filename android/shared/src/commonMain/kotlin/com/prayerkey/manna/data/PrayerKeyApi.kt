@@ -19,14 +19,6 @@ object PrayerKeyApi {
     // drops POST bodies on cross-host redirects (broke prayer/generate).
     private const val BASE_URL = "https://www.prayerkey.com"
 
-    suspend fun createDonationCheckout(amount: Int, monthly: Boolean): String {
-        val body = buildJsonObject {
-            put("amount", amount)
-            put("frequency", if (monthly) "monthly" else "once")
-        }
-        return request("/api/give/checkout", "POST", body).getString("url")
-    }
-
     suspend fun generatePrayer(request: String, moods: List<String>): GeneratedPrayer {
         val body = buildJsonObject {
             put("userInput", request)

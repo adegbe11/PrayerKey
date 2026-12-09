@@ -151,7 +151,6 @@ fun PrayerKeyOperatingHome(
        "night", "midnight" - or null. */
     var hourCard by rememberSaveable { mutableStateOf<String?>(null) }
     var challengeShelfOpen by rememberSaveable { mutableStateOf(false) }
-    var giveOpen by rememberSaveable { mutableStateOf(false) }
     var openChallengeId by rememberSaveable { mutableStateOf<String?>(null) }
     var prayerCalendarOpen by rememberSaveable { mutableStateOf(false) }
     var exploreOpen by rememberSaveable { mutableStateOf(false) }
@@ -417,14 +416,6 @@ fun PrayerKeyOperatingHome(
                     hourCard = null
                 },
             )
-        }
-    }
-    if (giveOpen) {
-        Dialog(
-            onDismissRequest = { giveOpen = false },
-            properties = fullScreenDialog(),
-        ) {
-            com.prayerkey.manna.ui.give.GiveScreen(onClose = { giveOpen = false })
         }
     }
     openChallengeId?.let { id ->
