@@ -83,7 +83,14 @@ jobs:
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
         run: |
           python3 -m pip install --quiet --break-system-packages pyjwt cryptography
-          ASC_KEY_PATH="$RUNNER_TEMP/keys/AuthKey_${ASC_KEY_ID}.p8" python3 iosApp/scripts/ci_signing.py setup
+          # Apple's API sometimes fails once; try again after a pause. Keep the output for the log branch.
+          for try in 1 2 3; do
+            if ASC_KEY_PATH="$RUNNER_TEMP/keys/AuthKey_${ASC_KEY_ID}.p8" python3 iosApp/scripts/ci_signing.py setup > iosApp/signing.log 2>&1; then
+              cat iosApp/signing.log; exit 0
+            fi
+            echo "signing attempt $try failed:"; cat iosApp/signing.log; sleep 30
+          done
+          exit 1
 
       # The Release (optimised) Kotlin/Native compile needs far more than the 2 GB the project
       # sets for everyday builds; the runner has 7 GB. User-level settings win over the project's.
@@ -145,6 +152,7 @@ jobs:
         if: failure()
         run: |
           mkdir -p /tmp/rl && cp iosApp/archive.log /tmp/rl/ 2>/dev/null || echo "no log" > /tmp/rl/archive.log
+          cp iosApp/signing.log /tmp/rl/ 2>/dev/null || true
           grep -E "error:|warning: .*signing|\*\* " iosApp/archive.log > /tmp/rl/errors.log 2>/dev/null || true
           cd /tmp/rl
           git init -q -b ios-release-logs
