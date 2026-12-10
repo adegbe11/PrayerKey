@@ -26,14 +26,25 @@ def token():
 
 
 def call(method, path, body=None):
-    req = urllib.request.Request(API + path, method=method, data=json.dumps(body).encode() if body else None,
-                                 headers={"Authorization": f"Bearer {token()}", "Content-Type": "application/json"})
-    try:
-        with urllib.request.urlopen(req, timeout=60) as r:
-            raw = r.read()
-            return json.loads(raw) if raw else {}
-    except urllib.error.HTTPError as e:
-        sys.exit(f"{method} {path} -> {e.code}: {e.read().decode()[:800]}")
+    # Apple's API is sometimes slow to answer from cloud Macs: wait longer and try again a few times.
+    # HTTP errors (a real answer from Apple) are not retried, except 5xx and 429.
+    for attempt in range(1, 7):
+        req = urllib.request.Request(API + path, method=method, data=json.dumps(body).encode() if body else None,
+                                     headers={"Authorization": f"Bearer {token()}", "Content-Type": "application/json"})
+        try:
+            with urllib.request.urlopen(req, timeout=120) as r:
+                raw = r.read()
+                return json.loads(raw) if raw else {}
+        except urllib.error.HTTPError as e:
+            if (e.code >= 500 or e.code == 429) and attempt < 6:
+                print(f"{method} {path} -> {e.code}, trying again", flush=True)
+            else:
+                sys.exit(f"{method} {path} -> {e.code}: {e.read().decode()[:800]}")
+        except (TimeoutError, OSError) as e:  # URLError is an OSError
+            if attempt == 6:
+                sys.exit(f"{method} {path} -> no answer from Apple after {attempt} tries: {e}")
+            print(f"{method} {path} -> {e}, trying again", flush=True)
+        time.sleep(15 * attempt)
 
 
 def sh(*args, **kw):
