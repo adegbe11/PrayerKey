@@ -60,6 +60,11 @@ jobs:
           else
             tr -d ' \r\n\t' < "$IN" | base64 --decode > "$OUTKEY" 2>/dev/null || { echo "::error::ASC_KEY_P8_BASE64 is not valid base64 ($SIZE characters)"; exit 1; }
           fi
+          # Only the key's middle lines pasted (no BEGIN/END lines): put the lines back around it.
+          if ! grep -q "BEGIN PRIVATE KEY" "$OUTKEY"; then
+            { echo "-----BEGIN PRIVATE KEY-----"; tr -d ' \r\t' < "$IN" | grep -v '^$'; echo "-----END PRIVATE KEY-----"; } > "$OUTKEY"
+            openssl pkey -in "$OUTKEY" -noout 2>/dev/null || { echo "::error::ASC_KEY_P8_BASE64 ($SIZE characters) does not hold a .p8 private key"; exit 1; }
+          fi
           rm -f "$IN"
           grep -q "BEGIN PRIVATE KEY" "$OUTKEY" || { echo "::error::ASC_KEY_P8_BASE64 ($SIZE characters) does not hold a .p8 private key"; exit 1; }
           echo "Key ready"
