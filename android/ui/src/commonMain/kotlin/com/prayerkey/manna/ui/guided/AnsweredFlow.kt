@@ -26,6 +26,11 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -60,12 +65,14 @@ import kotlinx.coroutines.delay
 @Composable
 fun AnsweredFlow(
     kept: PrayerMemory.Kept,
-    onAnswered: () -> Unit,
-    onStillPraying: () -> Unit,
+    onAnswered: (String) -> Unit,
+    onStillPraying: (String) -> Unit,
     onClose: () -> Unit,
 ) {
     val haptics = LocalHapticFeedback.current
     var answered by rememberSaveable { mutableStateOf(false) }
+    var reflection by androidx.compose.runtime.remember { mutableStateOf("") }
+    val keyboard = androidx.compose.ui.platform.LocalFocusManager.current
     LightIcons()
     BackHandler(onBack = onClose)
 
@@ -77,7 +84,7 @@ fun AnsweredFlow(
 
     Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Deep, Night)))) {
         Heaven(breath = breath, glow = glow, seal = seal)
-        Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
+        Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()) {
             Box(
                 Modifier.padding(12.dp).size(44.dp).clip(CircleShape).clickable(onClick = onClose),
                 contentAlignment = Alignment.Center,
@@ -92,9 +99,9 @@ fun AnsweredFlow(
                     },
                     label = "answer",
                 ) { done ->
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Column(Modifier.verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(
-                            if (done) "ANSWERED" else "HAS GOD ANSWERED?",
+                            if (done) "ANSWERED" else "HOW ARE YOU TODAY?",
                             color = Gold.copy(alpha = .9f), fontFamily = UtilitySans,
                             fontSize = 11.sp, letterSpacing = 3.sp, fontWeight = FontWeight.SemiBold,
                         )
@@ -111,6 +118,21 @@ fun AnsweredFlow(
                             color = androidx.compose.ui.graphics.Color.White.copy(alpha = .72f),
                             fontFamily = BookSerif, fontSize = 18.sp, lineHeight = 26.sp, textAlign = TextAlign.Center,
                         )
+                        if (!done) {
+                            Spacer(Modifier.height(18.dp))
+                            OutlinedTextField(
+                                value = reflection, onValueChange = { reflection = it },
+                                modifier = Modifier.fillMaxWidth(), maxLines = 4,
+                                label = { Text("What changed? (optional)", color = GoldPale) },
+                                colors = OutlinedTextFieldDefaults.colors(
+                                    focusedTextColor = GoldPale, unfocusedTextColor = GoldPale,
+                                    focusedBorderColor = Gold, unfocusedBorderColor = Gold.copy(alpha = .5f),
+                                    cursorColor = Gold,
+                                ),
+                            )
+                            Text("Either choice saves your note in your journal.",
+                                Modifier.padding(top = 8.dp), color = GoldPale, fontSize = 13.sp)
+                        }
                         if (done) {
                             Spacer(Modifier.height(14.dp))
                             Text(
@@ -130,14 +152,16 @@ fun AnsweredFlow(
                 if (answered) {
                     Pill("Done", filled = false, onClick = onClose)
                 } else {
-                    Pill("He answered", filled = true, gold = true) {
+                    Pill("Mark answered", filled = true, gold = true) {
                         haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                         answered = true
-                        onAnswered()
+                        keyboard.clearFocus()
+                        onAnswered(reflection.trim())
                     }
                     Pill("Still praying", filled = false) {
                         haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                        onStillPraying()
+                        keyboard.clearFocus()
+                        onStillPraying(reflection.trim())
                     }
                 }
             }

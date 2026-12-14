@@ -19,12 +19,13 @@ android {
         applicationId = "com.prayerkey.manna"
         minSdk = 26
         targetSdk = 36
-        versionCode = 28
-        versionName = "3.7.0"
+        versionCode = 29
+        versionName = "3.8.0"
 
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true
+        manifestPlaceholders["appLabel"] = "PrayerKey"
         manifestPlaceholders["usesCleartextTraffic"] = "false"
         buildConfigField("String", "SUPABASE_URL", "\"${prayerKeySupabaseUrl.get()}\"")
         buildConfigField("String", "SUPABASE_PUBLISHABLE_KEY", "\"${prayerKeySupabaseKey.get()}\"")
@@ -54,6 +55,10 @@ android {
 
     buildTypes {
         debug {
+            if (providers.gradleProperty("prayerPreview").isPresent) {
+                applicationIdSuffix = ".preview"
+                manifestPlaceholders["appLabel"] = "PrayerKey Preview"
+            }
             buildConfigField("String", "SERMON_SOCKET_URL", "\"http://10.0.2.2:3001\"")
             manifestPlaceholders["usesCleartextTraffic"] = "true"
         }

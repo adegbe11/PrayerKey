@@ -43,7 +43,7 @@ object PrayerKeyApi {
             localPrayer(userRequest, moods)
         }
 
-    private fun localPrayer(userRequest: String, moods: List<String>): GeneratedPrayer {
+    internal fun localPrayer(userRequest: String, moods: List<String>): GeneratedPrayer {
         val need = userRequest.trim().replace(Regex("\\s+"), " ")
             .replace(Regex("^(please\\s+)?(help\\s+me\\s+)?pray\\s+(for|about|over)\\s+", RegexOption.IGNORE_CASE), "")
             .trimEnd('.', '!', '?', ',')
@@ -60,7 +60,7 @@ object PrayerKeyApi {
                 "Before anything else, thank You. Thank You for mercy none of us earned and for prayers You have already answered. Keep this heart grateful in every season.")
             has("heal", "sick", "pain", "hospital", "surgery", "cancer", "ill") -> Need("healing", "Psalm 103:2-3",
                 "Bless the LORD, O my soul, and forget not all his benefits: Who forgiveth all thine iniquities; who healeth all thy diseases;",
-                "Breathe Your life into ${who.obj} body. Where there is pain, bring relief; where there is weakness, bring strength; and guide every hand that gives care.")
+                "Breathe Your life into ${who.pos} body. Where there is pain, bring relief; where there is weakness, bring strength; and guide every hand that gives care.")
             has("job", "work", "money", "debt", "rent", "provision", "business", "finance") -> Need("provision", "Philippians 4:19",
                 "But my God shall supply all your need according to his riches in glory by Christ Jesus.",
                 "You are the God who provides. Open the right door at the right time, give ${who.obj} favour with those who decide, and supply every need from Your riches.")
@@ -70,7 +70,7 @@ object PrayerKeyApi {
             has("wisdom", "decision", "direction", "confused", "choose", "exam", "study") -> Need("wisdom", "James 1:5",
                 "If any of you lack wisdom, let him ask of God, that giveth to all men liberally, and upbraideth not; and it shall be given him.",
                 "Give ${who.obj} wisdom for the next step. Make the right path plain, close every door that would lead away from Your will, and settle ${who.pos} heart with peace.")
-            has("fear", "afraid", "anxious", "anxiety", "worry", "worried", "scared", "stress", "sleep") -> Need("peace of mind", "Philippians 4:6-7",
+            has("peace", "fear", "afraid", "anxious", "anxiety", "worry", "worried", "scared", "stress", "sleep") -> Need("peace of mind", "Philippians 4:6-7",
                 "Be careful for nothing; but in every thing by prayer and supplication with thanksgiving let your requests be made known unto God. And the peace of God, which passeth all understanding, shall keep your hearts and minds through Christ Jesus.",
                 "Quiet the storm inside ${who.obj}. Take the worries that are too heavy to carry, replace fear with faith, and let Your peace keep ${who.pos} heart and mind.")
             has("family", "marriage", "husband", "wife", "home", "child", "children") -> Need("my family", "Acts 16:31",
@@ -81,6 +81,7 @@ object PrayerKeyApi {
                 "Give wisdom for what must be done, courage for what must be faced, and peace about what must be left in Your hands.")
         }
         val feeling = moods.firstOrNull()?.lowercase()?.let { " You see that I feel $it, and I do not have to hide it from You." }.orEmpty()
+        val concern = if (!who.self && has("scared", "afraid", "anxious", "worried")) "\n\nStay close to me, too. Quiet my fears and help me be present." else ""
         val gap = if (who.self) "" else "\n\nI stand in the gap for ${who.name}. You love ${who.obj} even more than I do, and You see every part of this."
         return GeneratedPrayer(
             id = "local-${nowMillis()}",
@@ -91,7 +92,7 @@ object PrayerKeyApi {
             },
             prayer = "Father, I come to You honestly and without pretending.$feeling\n\n" +
                 "I lay this at Your feet: $need. You know it fully, even better than I can put it into words.$gap\n\n" +
-                "Lord, ${n.ask.replaceFirstChar { it.lowercase() }}\n\n" +
+                "Lord, ${n.ask.replaceFirstChar { it.lowercase() }}$concern\n\n" +
                 "I leave this in Your faithful hands, and I choose to walk in peace. In the name of Jesus Christ I pray.",
             encouragement = "",
             verses = listOf(n.ref to n.text),

@@ -102,6 +102,11 @@ object PrayerMemory {
         return kept
     }
 
+    /** Cancel a check-in without erasing the saved prayer or recording an answer. */
+    fun forget(context: PlatformContext, id: Long) {
+        save(context, all(context).filterNot { it.id == id })
+    }
+
     fun markAnswered(context: PlatformContext, id: Long, now: Long = now()) {
         save(context, all(context).map { if (it.id == id) it.copy(answeredAt = now) else it })
     }

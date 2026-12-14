@@ -40,12 +40,12 @@ class PrayerMemoryReceiver : BroadcastReceiver() {
             },
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
-        val text = "On ${kept.prayedLabel()} you prayed: ${kept.request}"
+        val (title, text) = com.prayerkey.manna.ui.platform.ReminderContent.prayerMemory(kept)
         val notification = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
             .setLargeIcon(androidx.core.graphics.drawable.IconCompat.createWithResource(context, R.drawable.prayerkey_mark).toIcon(context))
             .setColor(0xFF6200ED.toInt())
-            .setContentTitle("Has God answered?")
+            .setContentTitle(title)
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setContentIntent(open)

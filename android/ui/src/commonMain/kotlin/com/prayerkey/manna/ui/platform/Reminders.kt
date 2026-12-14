@@ -157,5 +157,5 @@ object ReminderContent {
 
     /** "On Sunday 4 October you prayed: ..." */
     fun prayerMemory(kept: PrayerMemory.Kept): Pair<String, String> =
-        "Has God answered?" to "On ${kept.prayedLabel()} you prayed: ${kept.request}"
+        "A moment to reflect" to "When you’re ready, return to a prayer you kept."
 }

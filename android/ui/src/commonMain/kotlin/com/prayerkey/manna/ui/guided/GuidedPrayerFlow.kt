@@ -46,6 +46,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -82,7 +84,7 @@ val Gold = Color(0xFFE9C46A)
 val GoldPale = Color(0xFFFFF1C9)
 
 /** The pattern a guided prayer teaches, in the order it is prayed. */
-private val Pattern = listOf(Kind.Worship, Kind.Confess, Kind.Ask, Kind.Listen)
+private val Pattern = listOf("Be still", "Pray", "Rest")
 
 /**
  * A guided prayer: what someone brought, prayed through one step at a time.
@@ -174,7 +176,7 @@ fun GuidedPrayerFlow(
 /** The words of one step, its name above them. */
 @Composable
 private fun StepFace(step: PrayerMachine.Step, breath: Float, inhale: Boolean, kept: Boolean, glow: Color) {
-    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
         if (step.kind != Kind.Amen) {
             Text(
                 step.label.uppercase(),
@@ -237,14 +239,14 @@ private fun AmenFace(kept: Boolean) {
         )
         if (kept) {
             Spacer(Modifier.height(26.dp))
-            // the four movements of the prayer, lit one after another
+            // the movements of the prayer, lit one after another
             var lit by remember { mutableIntStateOf(0) }
             LaunchedEffect(Unit) { repeat(Pattern.size) { delay(520); lit++ } }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Pattern.forEachIndexed { i, kind ->
                     val on by animateFloatAsState(if (i < lit) 1f else .18f, tween(700), label = "lit$i")
                     Text(
-                        when (kind) { Kind.Worship -> "Worship"; Kind.Confess -> "Confess"; Kind.Ask -> "Ask"; else -> "Listen" },
+                        kind,
                         color = GoldPale.copy(alpha = on), fontFamily = UtilitySans, fontSize = 13.sp,
                         fontWeight = FontWeight.Medium,
                     )
@@ -253,7 +255,7 @@ private fun AmenFace(kept: Boolean) {
             }
             Spacer(Modifier.height(14.dp))
             Text(
-                "Kept in your prayers",
+                "Take this peace with you.",
                 color = Color.White.copy(alpha = .62f), fontFamily = UtilitySans, fontSize = 13.sp,
             )
         }

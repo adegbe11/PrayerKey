@@ -260,13 +260,6 @@ class AppViewModel(private val context: PlatformContext, private val store: Mann
      * actually go there — a confirmation that only changes a button's colour is
      * worse than no button.
      */
-    /** A prayer prayed through the guided prayer, kept with what was brought. */
-    fun keepGuidedPrayer(request: String, title: String, prayer: String, scriptureRef: String?) = io { did(com.prayerkey.manna.data.Rhythm.PRAY);
-        store.savePrayer(title, request, prayer, scriptureRef)
-        _journal.value = store.prayerJournal()
-        walked()
-    }
-
     fun keepDevotionalPrayer(title: String, bringing: String) = io { did(com.prayerkey.manna.data.Rhythm.PRAY);
         store.savePrayer(title, bringing, "", null)
         _journal.value = store.prayerJournal()

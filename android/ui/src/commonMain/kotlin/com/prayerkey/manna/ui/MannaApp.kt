@@ -310,7 +310,7 @@ fun MannaApp(
                             onKeepPrayer = { title, bringing ->
                                 viewModel.keepDevotionalPrayer(title, bringing)
                             },
-                            onKeepGuidedPrayer = viewModel::keepGuidedPrayer,
+                            savedPrayers = journal,
                             onKeepReflection = { question, answer ->
                                 viewModel.addEntry("devotional", answer, "", null, question)
                             },
@@ -348,6 +348,7 @@ fun MannaApp(
                     )
                     2 -> PrayerScreen(
                         journal, topics, topicsReady, viewModel::loadTopics, viewModel::savePrayer,
+                        onReview = { id -> homeAction = "answered:$id"; selected = 0 },
                         initialRequest = prayerDraft,
                         onInitialRequestConsumed = { prayerDraft = null },
                     )

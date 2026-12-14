@@ -117,7 +117,7 @@ fun PrayerKeyOperatingHome(
     onOpenChurch: () -> Unit,
     /** Devotional -> prayer list. The day's title and what it invites you to bring. */
     onKeepPrayer: (String, String) -> Unit,
-    onKeepGuidedPrayer: (String, String, String, String?) -> Unit = { _, _, _, _ -> },
+    savedPrayers: List<com.prayerkey.manna.data.JournalPrayer> = emptyList(),
     /** Devotional -> journal. The day's question, and the answer written to it. */
     onKeepReflection: (String, String) -> Unit,
     onSettings: () -> Unit,
@@ -574,7 +574,28 @@ fun PrayerKeyOperatingHome(
         Spacer(Modifier.height(if (walkShown) 98.dp else 74.dp))
         Spacer(Modifier.height(18.dp))
         Box(Modifier.pressable(.985f)) { PrayerOfTheDayCard(dayPrayer, today, prayerWeek, { scroll.value }) { prayerOfDayOpen = true } }
-        // the verse of the day sits right under the prayer of the day
+        Surface(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(top = 16.dp),
+            color = Pk.DeepDark, shape = RoundedCornerShape(Pk.CardRadius),
+        ) {
+            Column(Modifier.padding(20.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Outlined.VolunteerActivism, null, tint = Pk.GoldLight, modifier = Modifier.size(26.dp))
+                    Spacer(Modifier.width(12.dp))
+                    Text("What’s on your heart?", color = Pk.Crisp, fontFamily = DisplaySerif,
+                        fontSize = 23.sp, lineHeight = 29.sp, fontWeight = FontWeight.Bold)
+                }
+                Spacer(Modifier.height(16.dp))
+                Button(onOpenPrayer, modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Pk.GoldLight, contentColor = Pk.DeepDark)) {
+                    Text("Pray about something", fontFamily = UtilitySans, fontWeight = FontWeight.Bold)
+                }
+                TextButton({ onOpenPrayerRequest("I have no words") }, Modifier.fillMaxWidth()) {
+                    Text("I don’t have the words", color = Pk.Crisp, fontFamily = UtilitySans)
+                }
+            }
+        }
+        // the verse of the day
         Box(Modifier.padding(horizontal = 20.dp).padding(top = 16.dp).pressable()) { VerseCard(todayVerse, open = { biblePullsOpen = true }) }
         // the day's three steps: pray, read, write
         LaunchedEffect(today) { com.prayerkey.manna.data.DayRhythm.load(context) }
@@ -737,18 +758,23 @@ fun PrayerKeyOperatingHome(
         }
 
         guidedRequest?.let { request ->
-            val guided = remember(request, prayerTopics) { com.prayerkey.manna.data.PrayerMachine.guide(request, prayerTopics) }
-            if (guided != null) androidx.compose.ui.window.Dialog(
+            val guided = remember(request) {
+                val fresh = com.prayerkey.manna.data.PersonalPrayer.compose(request)
+                val saved = savedPrayers.firstOrNull { it.request == request && it.prayer.isNotBlank() }
+                val replay = if (saved == null) fresh else fresh.copy(
+                    title = saved.title, prayer = saved.prayer,
+                    verses = fresh.verses.filter { it.first == saved.scriptureRef },
+                )
+                com.prayerkey.manna.data.PersonalPrayer.guide(request, replay)
+            }
+            androidx.compose.ui.window.Dialog(
                 onDismissRequest = { guidedRequest = null },
                 properties = fullScreenDialog(),
             ) {
                 com.prayerkey.manna.ui.guided.GuidedPrayerFlow(
                     guided = guided,
                     onKeep = {
-                        onKeepGuidedPrayer(
-                            guided.request, guided.topic.title, guided.topic.prayer,
-                            guided.topic.scripture.firstOrNull()?.first,
-                        )
+                        com.prayerkey.manna.data.DayRhythm.mark(challengeContext, com.prayerkey.manna.data.Rhythm.PRAY)
                         // remembered, and asked about in a week
                         val kept = com.prayerkey.manna.data.PrayerMemory.remember(challengeContext, guided.request, guided.topic.title)
                         Reminders.schedulePrayerMemory(challengeContext, kept)
@@ -760,7 +786,7 @@ fun PrayerKeyOperatingHome(
 
         answeredId?.let { id ->
             val kept = remember(id) { com.prayerkey.manna.data.PrayerMemory.find(challengeContext, id) }
-            if (kept == null) {
+            if (kept == null || kept.answered) {
                 LaunchedEffect(id) { answeredId = null }
             } else androidx.compose.ui.window.Dialog(
                 onDismissRequest = { answeredId = null },
@@ -768,16 +794,18 @@ fun PrayerKeyOperatingHome(
             ) {
                 com.prayerkey.manna.ui.guided.AnsweredFlow(
                     kept = kept,
-                    onAnswered = {
+                    onAnswered = { reflection ->
                         com.prayerkey.manna.data.PrayerMemory.markAnswered(challengeContext, id)
                         Reminders.cancelPrayerMemory(challengeContext, id)
                         // the answer becomes a testimony in the journal
                         onKeepReflection(
                             "Answered prayer",
-                            "${kept.request.replaceFirstChar { it.uppercase() }}\n\nPrayed on ${kept.prayedLabel()}. Answered on ${today().format("EEEE d MMMM")}.",
+                            "${kept.request.replaceFirstChar { it.uppercase() }}\n\nPrayed on ${kept.prayedLabel()}. Answered on ${today().format("EEEE d MMMM")}." +
+                                if (reflection.isBlank()) "" else "\n\n$reflection",
                         )
                     },
-                    onStillPraying = {
+                    onStillPraying = { reflection ->
+                        if (reflection.isNotBlank()) onKeepReflection("Still praying", kept.request + "\n\n" + reflection)
                         answeredId = null
                         // back into the prayer; keeping it again moves the question a week on
                         guidedRequest = kept.request
