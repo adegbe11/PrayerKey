@@ -7,7 +7,7 @@ export const FAQS = [
   },
   {
     q: "Is PrayerKey free?",
-    a: "Yes. PrayerKey is free, with no subscriptions, no adverts and nothing locked behind a paywall.",
+    a: "Yes. PrayerKey is free, with no subscriptions and nothing locked behind a paywall. The app has no adverts. Some pages of the website may show adverts, which help keep PrayerKey free.",
   },
   {
     q: "Do I need an account?",

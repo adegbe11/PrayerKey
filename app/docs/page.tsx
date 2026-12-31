@@ -111,7 +111,7 @@ const FAQ: { q: string; a: string }[] = [
   { q: "How is PrayerKey different from Pewbeam, ProPresenter, or EasyWorship?",
     a: "PrayerKey is fully automatic and free. Traditional church software requires an operator to type or click each verse manually and costs $200–$2,000 per year. PrayerKey listens, detects, and displays verses in real time without an operator and costs nothing." },
   { q: "Who built PrayerKey?",
-    a: "PrayerKey was designed and built by Collins Omoikhudu Asein, an independent Christian author and faith technologist. There are no investors, no advertisers, and no data brokers. Read more on the About page." },
+    a: "PrayerKey was designed and built by Collins Omoikhudu Asein, an independent Christian author and faith technologist. There are no investors, and your prayers and notes are never sold. Some pages of the website may show adverts, which help keep it free. Read more on the About page." },
   { q: "How do I report a bug or request a feature?",
     a: "Use the contact links in the site footer. Bugs are typically fixed within 24–48 hours, and feature requests from active churches are prioritized." },
 ];

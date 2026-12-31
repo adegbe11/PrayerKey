@@ -4,7 +4,7 @@ import "@/components/reading/reading.css";
 
 export const metadata = {
   title: "Privacy Policy — PrayerKey",
-  description: "PrayerKey privacy policy. No account, no tracking, no data stored.",
+  description: "PrayerKey privacy policy: no account, no stored prayers, and how adverts and cookies work on the website.",
 };
 
 const TOC = [
@@ -13,6 +13,7 @@ const TOC = [
   { id: "processed",   label: "What Is Processed During Use" },
   { id: "app",         label: "The PrayerKey App" },
   { id: "cookies",     label: "Cookies and Local Storage" },
+  { id: "adverts",     label: "Adverts on the Website" },
   { id: "third-party", label: "Third-Party Services" },
   { id: "children",    label: "Children's Privacy" },
   { id: "security",    label: "Data Security" },
@@ -29,7 +30,7 @@ export default function PrivacyPage() {
       <ReadingHero
         crumbs={[{ href: "/", label: "Home" }, { label: "Privacy Policy" }]}
         title="Privacy Policy"
-        meta="Last updated: October 2026"
+        meta="Last updated: December 2026"
       />
 
       <ReadingLayout toc={TOC}>
@@ -114,9 +115,32 @@ export default function PrivacyPage() {
         <Section id="cookies" title="Cookies and Local Storage">
           <p>
             PrayerKey may use browser cookies or local storage for basic session functionality, such as remembering
-            your preferred Bible translation during a live sermon session. These are functional cookies only. We do
-            not use tracking cookies. We do not use advertising cookies. We do not use cookies to follow you across
-            other websites or build a behavioural profile of you.
+            your preferred Bible translation during a live sermon session. PrayerKey does not use its own cookies to
+            follow you across other websites or build a behavioural profile of you. Where the website shows
+            adverts, the companies that provide them may use cookies, as the next section explains.
+          </p>
+        </Section>
+
+        <Section id="adverts" title="Adverts on the Website">
+          <p>
+            Some pages of prayerkey.com may show adverts, which help keep PrayerKey free. The PrayerKey app and the
+            PrayerKey Live screens do not show adverts. Adverts are provided by Google AdSense. We do not give
+            Google the prayers, prayer requests or journal entries you write.
+          </p>
+          <p>
+            Third-party vendors, including Google, use cookies to serve adverts based on your earlier visits to this
+            website or other websites. Google&apos;s use of advertising cookies enables it and its partners to serve
+            adverts to you based on your visits to this site and other sites on the internet. Like most websites,
+            showing an advert also shares technical details such as your IP address, your browser and the page you
+            are on.
+          </p>
+          <p>
+            You can turn off personalised advertising in{" "}
+            <a href="https://www.google.com/settings/ads">Google&apos;s Ads Settings</a>, and opt out of some other
+            vendors&apos; personalised advertising at <a href="https://www.aboutads.info">www.aboutads.info</a>. You can
+            read <a href="https://policies.google.com/technologies/partner-sites">how Google uses information from
+            sites that use its services</a>. If you are in the European Economic Area, the United Kingdom or
+            Switzerland, you will be asked for your choice before cookies are used for personalised adverts.
           </p>
         </Section>
 
@@ -126,8 +150,8 @@ export default function PrivacyPage() {
             its features. These providers receive the minimum data necessary to process your request, specifically
             the text you provide or the audio from your microphone during a live session. These providers are bound
             by their own privacy policies and do not use your data to train their public models based on your
-            individual requests. PrayerKey does not share your data with advertisers, data brokers or any unrelated
-            third parties.
+            individual requests. PrayerKey does not sell your data, or share what you write with advertisers or data
+            brokers. Adverts on the website work as described above.
           </p>
         </Section>
 
