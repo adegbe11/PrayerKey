@@ -95,7 +95,7 @@ const faqLd = {
       acceptedAnswer: { "@type": "Answer", text: "PrayerKey listens through your laptop or USB microphone, transcribes the sermon in real time using the Web Speech API, and matches the spoken words against the entire Bible. Direct references like 'John 3:16' are matched almost instantly, and paraphrased quotes are caught by a second pass that compares the meaning of what was said with every verse." } },
     { "@type": "Question",
       name: "Is PrayerKey really free for churches?",
-      acceptedAnswer: { "@type": "Answer", text: "Yes. PrayerKey is 100% free with no subscription, no premium tier, no ads, and no account required. You open prayerkey.com/live and start using it." } },
+      acceptedAnswer: { "@type": "Answer", text: "Yes. PrayerKey Live is 100% free with no subscription, no premium tier, no ads on the Live screens, and no account required. You open prayerkey.com/live and start using it." } },
     { "@type": "Question",
       name: "What is the difference between PrayerKey and Pewbeam?",
       acceptedAnswer: { "@type": "Answer", text: "Pewbeam is paid software that requires a subscription. PrayerKey provides the same automatic verse detection and projection workflow for free. Both work in a browser, but PrayerKey requires no account and no payment of any kind." } },

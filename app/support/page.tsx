@@ -29,7 +29,8 @@ const QUESTIONS = [
     a: <>In the app open You and turn on Lock journal. Your phone&apos;s own Face ID, fingerprint or passcode opens it.
       If your phone has no lock set, there is nothing to lock it with.</> },
   { q: "Is PrayerKey free?",
-    a: <>Yes. There are no adverts and no subscriptions, and nothing you write is sold or shared.
+    a: <>Yes. There are no subscriptions, and nothing you write is sold or shared. The app has no adverts; some pages
+      of the website may show them, which helps keep PrayerKey free.
       Read our <a href="/privacy">privacy policy</a> for the details.</> },
 ];
 
