@@ -5,7 +5,11 @@ import Link from "next/link";
 
 export const COLOURS = ["#0f8b8d", "#e4572e", "#1e2a5a", "#e8892b", "#3a4256", "#2f7d4f", "#d4a017", "#2456c9", "#16a3b8", "#6200ed", "#b8336a", "#5b3a29"];
 
+// these two came out gold, where white small print is hard to read
+const CHOSEN: Record<string, string> = { "new-year-prayer": "#6200ed", "new-year-prayer-points": "#1e2a5a" };
+
 export function colourOf(slug: string) {
+  if (CHOSEN[slug]) return CHOSEN[slug];
   let h = 0;
   for (let i = 0; i < slug.length; i++) h = (h * 31 + slug.charCodeAt(i)) >>> 0;
   return COLOURS[h % COLOURS.length];

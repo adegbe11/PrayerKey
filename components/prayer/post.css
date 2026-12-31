@@ -66,7 +66,7 @@
   transition: opacity 0.8s ease calc(var(--i) * 120ms), translate 1s var(--pp-ease) calc(var(--i) * 120ms);
 }
 .pp-verses p { margin: 0 0 12px; font: 400 clamp(18px, 1.7vw, 21px)/1.55 var(--pk-font-display); color: var(--pk-text); }
-.pp-verses a { font: 700 12px/1 var(--pk-font-sans); letter-spacing: 0.14em; text-transform: uppercase; color: #b07c1f; text-decoration: none; }
+.pp-verses a, .pp-verses li > span { font: 700 12px/1 var(--pk-font-sans); letter-spacing: 0.14em; text-transform: uppercase; color: #b07c1f; text-decoration: none; }
 .pp-verses a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .pp-verses[data-in="0"] li { opacity: 0; translate: 0 26px; }
 
@@ -80,6 +80,21 @@
 .pp-points li { display: grid; grid-template-columns: 56px 1fr; gap: 16px; align-items: baseline; font: 400 18px/1.6 var(--pk-font-sans); color: var(--pk-text-2); transition: opacity 0.8s ease calc(var(--i) * 80ms), translate 1s var(--pp-ease) calc(var(--i) * 80ms); }
 .pp-points__n { font: 800 44px/0.9 var(--pk-font-sans); letter-spacing: -0.04em; color: var(--bg); }
 .pp-section[data-in="0"] .pp-points li { opacity: 0; translate: 0 22px; }
+
+/* pages that gather many prayers: jump links, points with their verse, short prayers to copy */
+.pp-jump { margin: clamp(24px, 3vw, 34px) 0 0; display: flex; flex-wrap: wrap; gap: 8px; animation: pp-rise 0.9s var(--pp-ease) 0.3s both; }
+.pp-jump a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px; background: rgba(255, 255, 255, 0.16); color: #fff; font: 600 14px/1 var(--pk-font-sans); text-decoration: none; transition: background 200ms ease; }
+.pp-jump a:hover { background: rgba(255, 255, 255, 0.28); }
+.pp-set .pp-h2 { scroll-margin-top: 175px; } /* clears the menu and the install bar above it */
+.pp-points__verse { display: block; margin-top: 8px; font: 400 17px/1.55 var(--pk-font-display); color: var(--pk-text); }
+.pp-points__verse a { display: table; margin-top: 8px; font: 700 12px/1 var(--pk-font-sans); letter-spacing: 0.08em; text-transform: uppercase; color: #b07c1f; text-decoration: none; }
+.pp-points__verse a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.pp-shorts { margin: 0; padding: 0; list-style: none; display: grid; gap: 14px; }
+.pp-shorts li { padding: 20px 24px 22px; border-radius: 18px; background: var(--pk-card, #fff); box-shadow: 0 0 0 1px var(--pk-border); }
+.pp-shorts__top { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 10px; }
+.pp-shorts h3 { margin: 0; font: 700 16px/1.3 var(--pk-font-sans); color: var(--pk-text); }
+.pp-shorts p { margin: 0; font: 400 clamp(18px, 1.7vw, 21px)/1.6 var(--pk-font-display); color: var(--pk-text); }
+.pp-copy { flex: none; height: 44px; min-width: 84px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--bg); color: #fff; font: 600 14px/1 var(--pk-font-sans); }
 
 /* the steps hang from one line, drawn as you arrive */
 .pp-steps { position: relative; margin: 0; padding: 0 0 0 34px; list-style: none; counter-reset: step; display: grid; gap: 26px; }

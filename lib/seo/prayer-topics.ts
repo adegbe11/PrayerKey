@@ -9,6 +9,17 @@ import { BATCH8_PRAYER_TOPICS } from "./prayer-topics-batch8";
 import { BATCH9_PRAYER_TOPICS } from "./prayer-topics-batch9";
 import { BATCH10_PRAYER_TOPICS } from "./prayer-topics-batch10";
 import { BATCH11_PRAYER_TOPICS } from "./prayer-topics-batch11";
+import { BATCH12_PRAYER_TOPICS } from "./prayer-topics-batch12";
+
+/** A block of its own on the page: prayer points with their verses, or short prayers to copy. */
+export interface PrayerSection {
+  id:       string;
+  nav:      string;                                          // the short name in the jump links
+  title:    string;
+  intro?:   string;
+  points?:  { text: string; ref: string; verse: string }[];
+  prayers?: { title: string; text: string }[];
+}
 
 export interface PrayerTopic {
   slug:         string;
@@ -24,6 +35,14 @@ export interface PrayerTopic {
   faqs?:         { q: string; a: string }[];      // 4-5 topic-specific Q&As
   context?:      string;                          // Why people pray this (60-80 words)
   howToPray?:    string[];                        // 5-step guide unique to topic
+  // Pages that gather many prayers (the New Year)
+  seoTitle?:      string;                         // the search title, when it differs from the heading
+  published?:     string;                         // YYYY-MM-DD, shown in place of the review date
+  meta?:          string;                         // what the page holds: "40 prayer points"
+  sections?:      PrayerSection[];
+  sectionsFirst?: boolean;                        // the sections are what people came for, so they lead
+  prayerTitle?:   string;                         // heading over the prayer when it comes second
+  howTitle?:      string;
 }
 
 export const PRAYER_TOPICS: PrayerTopic[] = [
@@ -309,6 +328,9 @@ export const PRAYER_TOPICS: PrayerTopic[] = [
 
   // ── Batch 11 — Searches PrayerKey already ranked for with no page ─
   ...BATCH11_PRAYER_TOPICS,
+
+  // ── Batch 12 — The New Year: prayers, prayer points, requests ────
+  ...BATCH12_PRAYER_TOPICS,
 ];
 
 // ── Merge hand-written enrichment (custom FAQs / context / how-to) ──

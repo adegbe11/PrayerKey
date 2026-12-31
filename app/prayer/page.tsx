@@ -40,6 +40,12 @@ const FEELINGS: [string, string][] = [
   ["Low", "depression"], ["Angry", "anger"], ["Unwell", "healing"], ["Hopeful", "hope"], ["Grateful", "gratitude"],
 ];
 
+// the season, and the prayers for it: change these when the season does
+const SEASON = {
+  title: "Entering 2027",
+  links: [["New Year prayers", "new-year-prayer"], ["Prayer points", "new-year-prayer-points"], ["Prayer requests", "new-year-prayer-request"]] as [string, string][],
+};
+
 const HOURS = [
   { slug: "morning", kicker: "Morning", title: "Begin the day with God.", img: "/art/morning-prayer.webp" },
   { slug: "night", kicker: "Night", title: "Lay the day down.", img: "/art/evening-prayer.webp" },
@@ -83,6 +89,16 @@ export default function PrayerHubPage() {
         <p className="ph-kicker">Prayers</p>
         <h1 className="ph-title"><span>A prayer for</span><span>every moment.</span></h1>
         <PrayerSearch items={PRAYER_TOPICS.map(lite)} />
+      </section>
+
+      {/* the season */}
+      <section className="ph-feel" data-in="">
+        <h2 className="ph-h2">{SEASON.title}</h2>
+        <div className="ph-feel__words">
+          {SEASON.links.filter(([, s]) => exists(s)).map(([word, slug], i) => (
+            <Link key={slug} href={`/prayer/${slug}`} style={{ "--i": i } as React.CSSProperties}>{word}</Link>
+          ))}
+        </div>
       </section>
 
       {/* where are you right now */}
