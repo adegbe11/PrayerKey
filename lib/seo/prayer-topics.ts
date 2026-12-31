@@ -38,6 +38,8 @@ export interface PrayerTopic {
   // Pages that gather many prayers (the New Year)
   seoTitle?:      string;                         // the search title, when it differs from the heading
   published?:     string;                         // YYYY-MM-DD, shown in place of the review date
+  updated?:       string;                         // YYYY-MM-DD, when an older page was rewritten; also replaces the review date
+  contextTitle?:  string;                         // heading over the context, in place of "Why people pray this"
   meta?:          string;                         // what the page holds: "40 prayer points"
   sections?:      PrayerSection[];
   sectionsFirst?: boolean;                        // the sections are what people came for, so they lead

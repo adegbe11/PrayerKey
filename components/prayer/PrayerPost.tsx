@@ -89,7 +89,8 @@ export default function PrayerPost({ topic, base, full }: { topic: PrayerTopic; 
   const sections = full ? topic.sections ?? [] : [];
   // points that live in the sections are not listed a second time
   const ownPoints = !sections.some((s) => s.points) && (!sections.length || Boolean(topic.prayerPoints?.length));
-  const published = topic.published && new Date(topic.published).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+  const day = (d: string) => new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+  const dated = topic.updated ? `Updated ${day(topic.updated)}` : topic.published ? `Published ${day(topic.published)}` : null;
 
   const prayer = (
     <section className="pp-body" aria-label={topic.title}>
@@ -154,7 +155,7 @@ export default function PrayerPost({ topic, base, full }: { topic: PrayerTopic; 
           <p className="pp-lede">{topic.metaDesc}</p>
           <p className="pp-meta">
             <Link href="/author/collins-asein">{AUTHOR}</Link>
-            <span>{published ? `Published ${published}` : `Reviewed ${REVIEW_DATE}`}</span>
+            <span>{dated ?? `Reviewed ${REVIEW_DATE}`}</span>
             <span>{topic.meta ?? "2 min prayer"}</span>
           </p>
           {sections.length > 0 && (
@@ -186,9 +187,9 @@ export default function PrayerPost({ topic, base, full }: { topic: PrayerTopic; 
           </section>
 
           <section className="pp-section" data-in="" aria-labelledby="why">
-            <h2 id="why" className="pp-h2">Why people pray this</h2>
+            <h2 id="why" className="pp-h2">{topic.contextTitle ?? "Why people pray this"}</h2>
             {topic.context ? (
-              <p className="pp-p">{topic.context}</p>
+              topic.context.split("\n\n").map((p) => <p key={p} className="pp-p">{p}</p>)
             ) : (
               <>
                 <p className="pp-p">People have prayed a {phraseOf(topic)} in every culture and every season of life. They bring it to God not because they have nowhere else to go, but because they have learned that He hears.</p>
@@ -229,7 +230,7 @@ export default function PrayerPost({ topic, base, full }: { topic: PrayerTopic; 
       )}
 
       <p className="pp-note">
-        Written by <Link href="/author/collins-asein">{AUTHOR}</Link>{published ? "" : ` and reviewed by the PrayerKey editorial team in ${REVIEW_DATE}`}. Every prayer on PrayerKey is built on Scripture.
+        Written by <Link href="/author/collins-asein">{AUTHOR}</Link>{dated ? "" : ` and reviewed by the PrayerKey editorial team in ${REVIEW_DATE}`}. Every prayer on PrayerKey is built on Scripture.
       </p>
     </article>
   );

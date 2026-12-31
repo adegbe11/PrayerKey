@@ -1,4 +1,5 @@
 import type { PrayerTopic } from "@/lib/seo/prayer-topics";
+import { REWRITES } from "@/lib/seo/prayer-rewrites";
 
 // Written depth for prayers that search shows people want more from. Each
 // entry is merged over the prayer's own data, so its page gets real questions,
@@ -139,5 +140,6 @@ const EXTRA: Record<string, Extra> = {
 
 export function enrich(topic: PrayerTopic): PrayerTopic & { seoTitle?: string } {
   const extra = EXTRA[topic.slug];
-  return extra ? { ...topic, ...extra } : topic;
+  const rewrite = REWRITES[topic.slug];
+  return extra || rewrite ? { ...topic, ...extra, ...rewrite } : topic;
 }
