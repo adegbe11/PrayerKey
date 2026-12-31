@@ -61,7 +61,9 @@ export default function PrayerSlugPage({ params }: { params: { slug: string } })
     "headline":     topic.title,
     "description":  topic.metaDesc,
     "url":          `${BASE_URL}/prayer/${topic.slug}`,
-    ...(topic.published
+    ...(topic.updated
+      ? { "dateModified": topic.updated }
+      : topic.published
       ? { "datePublished": topic.published, "dateModified": topic.published }
       : { "dateModified": new Date().toISOString(), "datePublished": "2024-01-01T00:00:00Z", "wordCount": 2500 }),
     "author": {
