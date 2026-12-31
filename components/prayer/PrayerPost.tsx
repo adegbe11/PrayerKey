@@ -2,6 +2,7 @@ import Link from "next/link";
 import InView from "@/components/home/InView";
 import PrayerComposer from "@/components/PrayerComposer";
 import PrayerCard, { colourOf, splitTitle } from "@/components/prayer/PrayerCard";
+import CopyText from "@/components/prayer/CopyText";
 import PrayerReader from "@/components/prayer/PrayerReader";
 import { ALL_SLUGS, TOPIC_MAP, type PrayerTopic } from "@/lib/seo/prayer-topics";
 import { verseSlugOf } from "@/lib/seo/bible-books";
@@ -23,9 +24,11 @@ function phraseOf(topic: PrayerTopic) {
 }
 
 // "Psalm 139:23-24" -> "psalms-139-23". Lowercasing the reference made
-// "psalm-139-23-24", which no page answers.
-function refToSlug(ref: string) {
-  return verseSlugOf(ref) ?? ref.toLowerCase().replace(/[\s:]/g, "-").replace(/[^a-z0-9-]/g, "");
+// "psalm-139-23-24", which no page answers. A verse outside the King James text
+// here (Sirach 38:2) has no page, so it is printed without a link.
+function VerseRef({ value }: { value: string }) {
+  const slug = verseSlugOf(value);
+  return slug ? <Link href={`/bible/verse/${slug}`}>{value}</Link> : <span>{value}</span>;
 }
 
 export function prayerPoints(topic: PrayerTopic): string[] {
@@ -83,6 +86,55 @@ export default function PrayerPost({ topic, base, full }: { topic: PrayerTopic; 
   const faqs = full ? faqsOf(topic) : [];
   const url = `https://www.prayerkey.com${base}/${topic.slug}`;
   const long = subject.length > 22;
+  const sections = full ? topic.sections ?? [] : [];
+  // points that live in the sections are not listed a second time
+  const ownPoints = !sections.some((s) => s.points) && (!sections.length || Boolean(topic.prayerPoints?.length));
+  const published = topic.published && new Date(topic.published).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+
+  const prayer = (
+    <section className="pp-body" aria-label={topic.title}>
+      {topic.prayerTitle && <h2 className="pp-h2">{topic.prayerTitle}</h2>}
+      <PrayerReader text={topic.samplePrayer} title={topic.title} url={url} />
+
+      <ul className="pp-verses" data-in="">
+        {topic.scripture.map((v, i) => (
+          <li key={v.ref} style={{ "--i": i } as React.CSSProperties}>
+            <p>{v.text}</p>
+            <VerseRef value={v.ref} />
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+
+  // numbered straight through, so "40 prayer points" ends at 40
+  let n = 0;
+  const gathered = sections.map((s) => (
+    <section key={s.id} className="pp-section pp-set" aria-labelledby={s.id}>
+      <h2 id={s.id} className="pp-h2">{s.title}</h2>
+      {s.intro && <p className="pp-p">{s.intro}</p>}
+      {s.points && (
+        <ol className="pp-points" start={n + 1}>
+          {s.points.map((p) => (
+            <li key={p.ref}>
+              <span className="pp-points__n">{++n}</span>
+              <span>{p.text}<span className="pp-points__verse">{p.verse} <VerseRef value={p.ref} /></span></span>
+            </li>
+          ))}
+        </ol>
+      )}
+      {s.prayers && (
+        <ul className="pp-shorts">
+          {s.prayers.map((p) => (
+            <li key={p.title}>
+              <div className="pp-shorts__top"><h3>{p.title}</h3><CopyText text={p.text} label={p.title} /></div>
+              <p>{p.text}</p>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  ));
 
   return (
     <article className="pp" style={{ "--bg": colour } as React.CSSProperties}>
@@ -102,36 +154,32 @@ export default function PrayerPost({ topic, base, full }: { topic: PrayerTopic; 
           <p className="pp-lede">{topic.metaDesc}</p>
           <p className="pp-meta">
             <Link href="/author/collins-asein">{AUTHOR}</Link>
-            <span>Reviewed {REVIEW_DATE}</span>
-            <span>2 min prayer</span>
+            <span>{published ? `Published ${published}` : `Reviewed ${REVIEW_DATE}`}</span>
+            <span>{topic.meta ?? "2 min prayer"}</span>
           </p>
+          {sections.length > 0 && (
+            <nav aria-label="On this page" className="pp-jump">
+              {sections.map((s) => <a key={s.id} href={`#${s.id}`}>{s.nav}</a>)}
+            </nav>
+          )}
         </div>
       </header>
 
-      <section className="pp-body" aria-label={topic.title}>
-        <PrayerReader text={topic.samplePrayer} title={topic.title} url={url} />
-
-        <ul className="pp-verses" data-in="">
-          {topic.scripture.map((v, i) => (
-            <li key={v.ref} style={{ "--i": i } as React.CSSProperties}>
-              <p>{v.text}</p>
-              <Link href={`/bible/verse/${refToSlug(v.ref)}`}>{v.ref}</Link>
-            </li>
-          ))}
-        </ul>
-      </section>
+      {topic.sectionsFirst ? <>{gathered}{prayer}</> : <>{prayer}{gathered}</>}
 
       {full && (
         <>
-          <section className="pp-section" data-in="" aria-labelledby="points">
-            <h2 id="points" className="pp-h2">Prayer points</h2>
-            <ol className="pp-points">
-              {points.map((p, i) => <li key={i} style={{ "--i": i } as React.CSSProperties}><span className="pp-points__n">{i + 1}</span><span>{p}</span></li>)}
-            </ol>
-          </section>
+          {ownPoints && (
+            <section className="pp-section" data-in="" aria-labelledby="points">
+              <h2 id="points" className="pp-h2">Prayer points</h2>
+              <ol className="pp-points">
+                {points.map((p, i) => <li key={i} style={{ "--i": i } as React.CSSProperties}><span className="pp-points__n">{i + 1}</span><span>{p}</span></li>)}
+              </ol>
+            </section>
+          )}
 
           <section className="pp-section" data-in="" aria-labelledby="how">
-            <h2 id="how" className="pp-h2">How to pray it</h2>
+            <h2 id="how" className="pp-h2">{topic.howTitle ?? "How to pray it"}</h2>
             <ol className="pp-steps">
               {steps.map((s, i) => <li key={i} style={{ "--i": i } as React.CSSProperties}>{s}</li>)}
             </ol>
@@ -181,7 +229,7 @@ export default function PrayerPost({ topic, base, full }: { topic: PrayerTopic; 
       )}
 
       <p className="pp-note">
-        Written by <Link href="/author/collins-asein">{AUTHOR}</Link> and reviewed by the PrayerKey editorial team in {REVIEW_DATE}. Every prayer on PrayerKey is built on Scripture.
+        Written by <Link href="/author/collins-asein">{AUTHOR}</Link>{published ? "" : ` and reviewed by the PrayerKey editorial team in ${REVIEW_DATE}`}. Every prayer on PrayerKey is built on Scripture.
       </p>
     </article>
   );

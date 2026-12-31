@@ -20,9 +20,9 @@ export const BIBLE_BOOKS: BibleBook[] = [
   { slug:"joshua",          name:"Joshua",          abbr:"Josh",  testament:"old", chapters:24,  verses:[18,24,17,24,15,27,26,35,27,43,23,24,33,15,63,10,18,28,51,9,45,34,16,33] },
   { slug:"judges",          name:"Judges",          abbr:"Judg",  testament:"old", chapters:21,  verses:[36,23,31,24,31,40,25,35,57,18,40,15,25,20,20,31,13,31,30,48,25] },
   { slug:"ruth",            name:"Ruth",            abbr:"Ruth",  testament:"old", chapters:4,   verses:[22,23,18,22] },
-  { slug:"1-samuel",        name:"1 Samuel",        abbr:"1 Sam", testament:"old", chapters:31,  verses:[28,36,21,22,12,21,17,22,27,27,15,25,23,52,35,23,58,30,24,43,15,23,29,22,44,25,12,25,11,31,13] },
+  { slug:"1-samuel",        name:"1 Samuel",        abbr:"1 Sam", testament:"old", chapters:31,  verses:[28,36,21,22,12,21,17,22,27,27,15,25,23,52,35,23,58,30,24,42,15,23,29,22,44,25,12,25,11,31,13] },
   { slug:"2-samuel",        name:"2 Samuel",        abbr:"2 Sam", testament:"old", chapters:24,  verses:[27,32,39,12,25,23,29,18,13,19,27,31,39,33,37,23,29,33,43,26,22,51,39,25] },
-  { slug:"1-kings",         name:"1 Kings",         abbr:"1 Ki",  testament:"old", chapters:22,  verses:[53,46,28,34,18,38,51,66,28,29,43,33,34,31,34,34,24,46,21,43,29,54] },
+  { slug:"1-kings",         name:"1 Kings",         abbr:"1 Ki",  testament:"old", chapters:22,  verses:[53,46,28,34,18,38,51,66,28,29,43,33,34,31,34,34,24,46,21,43,29,53] },
   { slug:"2-kings",         name:"2 Kings",         abbr:"2 Ki",  testament:"old", chapters:25,  verses:[18,25,27,44,27,33,20,29,37,36,21,21,25,29,38,20,41,37,37,21,26,20,37,20,30] },
   { slug:"1-chronicles",    name:"1 Chronicles",    abbr:"1 Chr", testament:"old", chapters:29,  verses:[54,55,24,43,26,81,40,40,44,14,47,40,14,17,29,43,27,17,19,8,30,19,32,31,31,32,34,21,30] },
   { slug:"2-chronicles",    name:"2 Chronicles",    abbr:"2 Chr", testament:"old", chapters:36,  verses:[17,18,17,22,14,42,22,18,31,19,23,16,22,15,19,14,19,34,11,37,20,12,21,27,28,23,9,27,36,27,21,33,25,33,27,23] },
@@ -53,8 +53,8 @@ export const BIBLE_BOOKS: BibleBook[] = [
   { slug:"malachi",         name:"Malachi",         abbr:"Mal",   testament:"old", chapters:4,   verses:[14,17,18,6] },
 
   // ── NEW TESTAMENT ──────────────────────────────────────────
-  { slug:"matthew",         name:"Matthew",         abbr:"Matt",  testament:"new", chapters:28,  verses:[25,22,17,25,48,34,29,34,38,42,30,50,58,36,39,28,27,35,30,34,46,45,39,51,46,74,66,20] },
-  { slug:"mark",            name:"Mark",            abbr:"Mk",    testament:"new", chapters:16,  verses:[45,28,35,40,43,56,36,37,50,52,33,44,37,72,47,20] },
+  { slug:"matthew",         name:"Matthew",         abbr:"Matt",  testament:"new", chapters:28,  verses:[25,23,17,25,48,34,29,34,38,42,30,50,58,36,39,28,27,35,30,34,46,46,39,51,46,75,66,20] },
+  { slug:"mark",            name:"Mark",            abbr:"Mk",    testament:"new", chapters:16,  verses:[45,28,35,41,43,56,37,38,50,52,33,44,37,72,47,20] },
   { slug:"luke",            name:"Luke",            abbr:"Lk",    testament:"new", chapters:24,  verses:[80,52,38,44,39,49,50,56,62,42,54,59,35,35,32,31,37,43,48,47,38,71,56,53] },
   { slug:"john",            name:"John",            abbr:"Jn",    testament:"new", chapters:21,  verses:[51,25,36,54,47,71,53,59,41,42,57,50,38,31,27,33,26,40,42,31,25] },
   { slug:"acts",            name:"Acts",            abbr:"Acts",  testament:"new", chapters:28,  verses:[26,47,26,37,42,15,60,40,43,48,30,25,52,28,41,40,34,28,41,38,40,30,35,27,27,32,44,31] },
@@ -77,9 +77,9 @@ export const BIBLE_BOOKS: BibleBook[] = [
   { slug:"2-peter",         name:"2 Peter",         abbr:"2 Pet", testament:"new", chapters:3,   verses:[21,22,18] },
   { slug:"1-john",          name:"1 John",          abbr:"1 Jn",  testament:"new", chapters:5,   verses:[10,29,24,21,21] },
   { slug:"2-john",          name:"2 John",          abbr:"2 Jn",  testament:"new", chapters:1,   verses:[13] },
-  { slug:"3-john",          name:"3 John",          abbr:"3 Jn",  testament:"new", chapters:1,   verses:[15] },
+  { slug:"3-john",          name:"3 John",          abbr:"3 Jn",  testament:"new", chapters:1,   verses:[14] },
   { slug:"jude",            name:"Jude",            abbr:"Jude",  testament:"new", chapters:1,   verses:[25] },
-  { slug:"revelation",      name:"Revelation",      abbr:"Rev",   testament:"new", chapters:22,  verses:[20,29,22,11,14,17,17,13,21,11,19,18,18,20,8,21,18,24,21,15,27,21] },
+  { slug:"revelation",      name:"Revelation",      abbr:"Rev",   testament:"new", chapters:22,  verses:[20,29,22,11,14,17,17,13,21,11,19,17,18,20,8,21,18,24,21,15,27,21] },
 ];
 
 export const BOOK_MAP = new Map(BIBLE_BOOKS.map((b) => [b.slug, b]));

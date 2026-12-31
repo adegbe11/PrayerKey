@@ -59,6 +59,7 @@ export default function BiblePage() {
   const [open, setOpen] = useState<string | null>(null);
   const [crossRefs, setCrossRefs] = useState<CrossRef[]>([]);
   const [crLoading, setCrLoading] = useState(false);
+  const [reading, setReading] = useState<{ path: string; label: string }>({ path: "/bible/genesis/1", label: "" });
   const hero = useRef<HTMLElement>(null);
   const resultsRef = useRef<HTMLElement>(null);
 
@@ -89,6 +90,16 @@ export default function BiblePage() {
     el.addEventListener("pointermove", move);
     if (still) { el.style.setProperty("--mx", "50%"); el.style.setProperty("--my", "50%"); }
     return () => { cancelAnimationFrame(raf); io.disconnect(); el.removeEventListener("pointermove", move); };
+  }, []);
+
+  // the reader opens where it was left, or at Genesis 1
+  useEffect(() => {
+    try {
+      const last = JSON.parse(localStorage.getItem("pk-bible-last") || "null");
+      if (last && typeof last.path === "string" && /^\/bible\/[a-z0-9-]+\/\d+$/.test(last.path)) {
+        setReading({ path: last.path, label: typeof last.label === "string" ? last.label : "" });
+      }
+    } catch { /* storage is off */ }
   }, []);
 
   async function search(q = query) {
@@ -153,6 +164,10 @@ export default function BiblePage() {
           <p className="bh-hints">
             {HINTS.map((h) => <button key={h} type="button" onClick={() => search(h)}>{h}</button>)}
           </p>
+          <Link href={reading.path} className="bh-open">
+            <span>Open the Bible</span>
+            {reading.label && <small>{reading.label}</small>}
+          </Link>
         </div>
       </section>
 

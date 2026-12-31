@@ -117,7 +117,7 @@ export const BATCH4_PRAYER_TOPICS: PrayerTopic[] = [
       { ref: "Lamentations 3:22-23", text: "Because of the Lord's great love we are not consumed, for his compassions never fail. They are new every morning; great is your faithfulness." },
       { ref: "Revelation 21:5", text: "He who was seated on the throne said, 'I am making everything new!'" }
     ],
-    related: ["new-year-prayer", "thanksgiving", "new-beginnings", "prayer-for-today", "letting-go"]
+    related: ["new-year-prayer", "new-year-prayer-points", "thanksgiving", "new-beginnings", "prayer-for-today", "letting-go"]
   },
   {
     slug: "prayer-for-halloween-alternative",

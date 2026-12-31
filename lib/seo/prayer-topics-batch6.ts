@@ -51,7 +51,7 @@ export const BATCH6_PRAYER_TOPICS: PrayerTopic[] = [
       { ref: "Isaiah 43:19", text: "See, I am doing a new thing! Now it springs up; do you not perceive it? I am making a way in the wilderness and streams in the wasteland." },
       { ref: "Psalm 65:11", text: "You crown the year with your bounty, and your carts overflow with abundance." }
     ],
-    related: ["new-year-prayer", "end-of-year-prayer", "prayer-of-the-month", "prayer-for-december", "prayer-for-january"]
+    related: ["new-year-prayer", "new-year-prayer-points", "end-of-year-prayer", "prayer-of-the-month", "prayer-for-december", "prayer-for-january"]
   },
   {
     slug: "prayer-for-january",
@@ -64,7 +64,7 @@ export const BATCH6_PRAYER_TOPICS: PrayerTopic[] = [
       { ref: "Isaiah 43:19", text: "See, I am doing a new thing! Now it springs up; do you not perceive it? I am making a way in the wilderness and streams in the wasteland." },
       { ref: "2 Corinthians 5:17", text: "Therefore, if anyone is in Christ, the new creation has come: The old has gone, the new is here!" }
     ],
-    related: ["new-year-prayer", "prayer-of-the-year", "new-month-prayer", "prayer-for-february", "prayer-for-this-morning"]
+    related: ["new-year-prayer", "new-year-prayer-points", "prayer-of-the-year", "new-month-prayer", "prayer-for-february", "prayer-for-this-morning"]
   },
   {
     slug: "prayer-for-february",
@@ -272,7 +272,7 @@ export const BATCH6_PRAYER_TOPICS: PrayerTopic[] = [
       { ref: "Psalm 126:3", text: "The Lord has done great things for us, and we are filled with joy." },
       { ref: "Lamentations 3:22-23", text: "Because of the Lord's great love we are not consumed, for his compassions never fail. They are new every morning; great is your faithfulness." }
     ],
-    related: ["prayer-of-the-year", "new-year-prayer", "prayer-for-december", "thanksgiving", "gratitude"]
+    related: ["new-year-prayer", "new-year-prayer-points", "prayer-of-the-year", "prayer-for-december", "thanksgiving", "gratitude"]
   },
   {
     slug: "prayer-for-this-morning",
